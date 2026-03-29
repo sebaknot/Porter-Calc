@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Porter — Revenue Calculator v5.1</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:     #0A1628;
+  --blue:     #1B3A6B;
+  --mid:      #2D5FA6;
+  --light:    #5B8DD9;
+  --pale:     #C8DCF5;
+  --xpale:    #EAF1FB;
+  --bg:       #F0F4FA;
+  --white:    #FFFFFF;
+  --text:     #0D2137;
+  --muted:    #5A7A9A;
+  --border:   #C5D8EE;
+  --green:    #0E6B45;
+  --green-lt: #D4F0E5;
+  --green-md: #1A9B62;
+  --teal:     #0B7B74;
+  --teal-lt:  #D0EEEC;
+  --gold:     #96720A;
+  --gold-lt:  #FBF0D0;
+  --red:      #9B1C1C;
+  --red-lt:   #FDE8E8;
+  --orange:   #B8580A;
+  --orange-lt:#FEECD8;
+  --purple:   #5B21B6;
+  --purple-lt:#EDE9FE;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;}
+
+/* HEADER */
+header{
+  background:var(--navy);padding:0 36px;height:68px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:2px solid var(--blue);position:sticky;top:0;z-index:200;
+}
+.logo-wrap{display:flex;align-items:baseline;gap:12px;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:8px;color:#fff;}
+.logo-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--light);text-transform:uppercase;}
+.hdr-right{font-family:'DM Mono',monospace;font-size:9px;color:var(--light);letter-spacing:2px;text-align:right;line-height:1.8;}
+
+/* MODE SELECTOR — the hero element */
+.mode-bar{
+  background:var(--white);border-bottom:1px solid var(--border);
+  padding:0 36px;display:flex;align-items:center;gap:0;
+  position:sticky;top:68px;z-index:190;
+}
+.mode-tab{
+  display:flex;align-items:center;gap:10px;
+  padding:16px 28px;cursor:pointer;
+  border-bottom:3px solid transparent;
+  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;
+  color:var(--muted);text-transform:uppercase;
+  transition:all 0.2s;user-select:none;position:relative;
+}
+.mode-tab:hover{color:var(--navy);background:var(--xpale);}
+.mode-tab.active{color:var(--navy);border-bottom-color:var(--mid);}
+.mode-tab.active.rd{border-bottom-color:#0E6B45;color:#0E6B45;}
+.mode-tab.active.pb{border-bottom-color:#5B21B6;color:#5B21B6;}
+.mode-tab.active.eco{border-bottom-color:var(--mid);color:var(--mid);}
+.mode-icon{font-size:16px;}
+.mode-badge{
+  font-family:'DM Mono',monospace;font-size:7px;letter-spacing:1px;
+  padding:2px 6px;border-radius:2px;text-transform:uppercase;margin-left:4px;
+}
+.badge-rd{background:var(--green-lt);color:var(--green);}
+.badge-pb{background:var(--purple-lt);color:var(--purple);}
+.badge-eco{background:var(--xpale);color:var(--mid);}
+
+.mode-divider{width:1px;height:40px;background:var(--border);margin:0 8px;}
+
+/* CONTEXT BANNER */
+.context-banner{
+  padding:10px 36px;font-family:'DM Mono',monospace;font-size:9px;
+  letter-spacing:1px;display:flex;align-items:center;gap:10px;
+}
+.ctx-rd{background:var(--green-lt);color:var(--green);border-bottom:1px solid #A8D8C0;}
+.ctx-pb{background:var(--purple-lt);color:var(--purple);border-bottom:1px solid #C4B5FD;}
+.ctx-eco{background:var(--xpale);color:var(--mid);border-bottom:1px solid var(--pale);}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:370px 1fr;min-height:calc(100vh - 116px);}
+
+/* LEFT */
+.left{
+  background:var(--white);border-right:1px solid var(--border);
+  padding:24px 22px;overflow-y:auto;
+  position:sticky;top:116px;height:calc(100vh - 116px);
+}
+.panel-label{
+  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:4px;
+  color:var(--mid);text-transform:uppercase;margin-bottom:16px;
+  padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+.input-block{margin-bottom:18px;}
+.input-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.input-name{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.input-val{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--navy);}
+input[type=range]{
+  width:100%;-webkit-appearance:none;appearance:none;
+  height:2px;background:var(--pale);border-radius:2px;outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--navy);cursor:pointer;border:3px solid var(--white);
+  box-shadow:0 0 0 1px var(--mid),0 2px 6px rgba(10,22,40,0.2);
+  transition:transform 0.15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+.range-ends{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:8px;color:var(--pale);margin-top:4px;}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+
+.tier-badge{
+  background:var(--xpale);border:1px solid var(--pale);
+  border-left:3px solid var(--mid);padding:9px 13px;
+  border-radius:3px;margin-bottom:16px;
+}
+.tb-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:3px;}
+.tb-val{font-family:'DM Mono',monospace;font-size:11px;color:var(--navy);font-weight:500;}
+
+.mod-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;}
+.mod-chip{
+  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;
+  padding:4px 8px;border-radius:2px;cursor:pointer;
+  border:1px solid var(--border);background:var(--white);color:var(--muted);
+  transition:all 0.15s;text-transform:uppercase;
+}
+.mod-chip:hover{border-color:var(--mid);color:var(--mid);}
+.mod-chip.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+.mod-chip.active.ret{background:var(--green);border-color:var(--green);}
+.mod-chip.active.frag{background:var(--orange);border-color:var(--orange);}
+.mod-chip.active.hv{background:var(--teal);border-color:var(--teal);}
+.mod-chip.active.furn{background:var(--blue);border-color:var(--blue);}
+
+/* section toggle for pb inputs */
+.pb-section{display:none;}
+.pb-section.visible{display:block;}
+.rd-section{display:none;}
+.rd-section.visible{display:block;}
+
+/* WATERFALL */
+.waterfall{background:var(--navy);border-radius:4px;padding:16px;margin-top:4px;}
+.wf-header{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--light);text-transform:uppercase;margin-bottom:12px;}
+.wf-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);
+  font-family:'DM Mono',monospace;font-size:10px;
+}
+.wf-row:last-child{border-bottom:none;}
+.wk{color:rgba(255,255,255,0.4);}
+.wv{color:rgba(255,255,255,0.85);font-weight:500;}
+.wf-row.total .wk{color:var(--light);font-size:11px;}.wf-row.total .wv{color:#fff;font-size:13px;}
+.wf-row.driver-r .wv{color:#60A5FA;}
+.wf-row.stripe-r .wv{color:#F87171;}
+.wf-row.net-r .wk{color:#34D399;font-weight:600;}.wf-row.net-r .wv{color:#34D399;font-size:13px;font-weight:600;}
+.wf-row.contrib .wv{color:#A78BFA;}
+.wf-row.pb-r .wv{color:#C084FC;}
+.wf-sep{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:3px;color:rgba(255,255,255,0.2);text-transform:uppercase;padding:8px 0 2px;}
+
+/* RIGHT */
+.right{padding:26px 34px;overflow-y:auto;}
+.sec-label{
+  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:4px;
+  color:var(--mid);text-transform:uppercase;margin-bottom:12px;
+  padding-bottom:7px;border-bottom:1px solid var(--border);
+}
+
+/* KPIs */
+.kpi-row{display:grid;gap:8px;margin-bottom:26px;}
+.kpi-4{grid-template-columns:repeat(4,1fr);}
+.kpi-3{grid-template-columns:repeat(3,1fr);}
+.kpi{
+  background:var(--white);border:1px solid var(--border);
+  border-top:3px solid var(--mid);padding:14px 13px;border-radius:3px;
+}
+.kpi.k-navy{border-top-color:var(--navy);}
+.kpi.k-green{border-top-color:var(--green-md);}
+.kpi.k-gold{border-top-color:var(--gold);}
+.kpi.k-teal{border-top-color:var(--teal);}
+.kpi.k-purple{border-top-color:var(--purple);}
+.kpi.k-red{border-top-color:var(--red);}
+.kpi-l{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
+.kpi-v{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:1px;line-height:1;color:var(--navy);}
+.kpi-v.g{color:var(--green);}
+.kpi-v.r{color:var(--red);}
+.kpi-v.t{color:var(--teal);}
+.kpi-v.m{color:var(--mid);}
+.kpi-v.pu{color:var(--purple);}
+.kpi-v.gd{color:var(--gold);}
+.kpi-s{font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);margin-top:3px;}
+
+/* BAR */
+.bar-wrap{background:var(--white);border:1px solid var(--border);padding:18px;margin-bottom:26px;border-radius:3px;}
+.bar-title{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:12px;}
+.bar-outer{height:44px;border-radius:3px;overflow:hidden;display:flex;}
+.bar-seg{
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:9px;font-weight:500;color:#fff;
+  transition:width 0.4s cubic-bezier(.4,0,.2,1);overflow:hidden;white-space:nowrap;min-width:0;
+}
+.bs-driver{background:#2563EB;}.bs-fixed{background:#D97706;}
+.bs-stripe{background:#DC2626;}.bs-profit{background:#059669;}
+.bs-hub{background:#7C3AED;}.bs-loss{background:#991B1B;}
+.bar-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;}
+.bl-item{display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);}
+.bl-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+
+/* COSTS GRID */
+.costs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:26px;}
+.cost-card{
+  background:var(--gold-lt);border:1px solid #DFC060;
+  border-top:2px solid var(--gold);padding:12px;border-radius:3px;
+}
+.cost-card.pb-cost{background:var(--purple-lt);border-color:#C4B5FD;border-top-color:var(--purple);}
+.cost-card.inactive{opacity:0.35;filter:grayscale(0.5);}
+.cc-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--gold);text-transform:uppercase;margin-bottom:4px;}
+.cc-label.pu{color:var(--purple);}
+.cc-val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);letter-spacing:1px;}
+.cc-val.pu{color:var(--purple);}
+.cc-sub{font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);margin-top:2px;}
+
+/* PHASE TABLE */
+.phase-wrap{background:var(--white);border:1px solid var(--border);border-radius:3px;margin-bottom:26px;overflow:hidden;}
+.phase-wrap table{width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:10px;}
+.phase-wrap thead tr{background:var(--navy);}
+.phase-wrap th{padding:9px 12px;font-size:8px;letter-spacing:2px;color:rgba(255,255,255,0.65);font-weight:400;text-align:left;text-transform:uppercase;white-space:nowrap;}
+.phase-wrap tbody tr{border-bottom:1px solid var(--border);transition:background 0.1s;}
+.phase-wrap tbody tr:last-child{border-bottom:none;}
+.phase-wrap tbody tr:hover{background:var(--xpale);}
+.phase-wrap tbody tr.current{background:#EFF6FF;}
+.phase-wrap tbody tr.current td{font-weight:500;}
+.phase-wrap td{padding:9px 12px;color:var(--text);white-space:nowrap;}
+td.cm{color:var(--muted);}
+td.cb{color:var(--mid);font-weight:500;}
+td.cg{color:var(--green);font-weight:500;}
+td.cgd{color:var(--gold);}
+td.cr{color:var(--red);font-weight:500;}
+td.ct{color:var(--teal);}
+td.cpu{color:var(--purple);}
+.ph-badge{
+  display:inline-block;font-family:'DM Mono',monospace;font-size:7px;
+  letter-spacing:1px;padding:2px 5px;border-radius:2px;text-transform:uppercase;margin-left:4px;
+}
+.ph-build{background:var(--red-lt);color:var(--red);}
+.ph-break{background:var(--gold-lt);color:var(--gold);}
+.ph-profit{background:var(--green-lt);color:var(--green);}
+.ph-scale{background:var(--teal-lt);color:var(--teal);}
+
+/* INSIGHT */
+.insight{
+  border-radius:4px;padding:20px 24px;margin-bottom:26px;
+}
+.insight.rd{background:linear-gradient(135deg,#0A2818 0%,#0E4A2E 100%);}
+.insight.pb{background:linear-gradient(135deg,#1E1035 0%,#3B1F6B 100%);}
+.insight.eco{background:linear-gradient(135deg,#0A1628 0%,#1B3A6B 100%);}
+.insight-hdr{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:4px;color:#fff;margin-bottom:14px;}
+.insight-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.ig-v{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;margin-bottom:3px;}
+.ig-l{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;color:rgba(255,255,255,0.4);text-transform:uppercase;}
+
+/* COMPARISON STRIP (eco mode) */
+.compare-strip{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;
+  margin-bottom:26px;
+}
+.compare-card{
+  border:1px solid var(--border);border-radius:3px;
+  padding:16px;background:var(--white);
+}
+.compare-card.rd{border-top:3px solid var(--green);}
+.compare-card.pb{border-top:3px solid var(--purple);}
+.compare-card.eco{border-top:3px solid var(--mid);}
+.cc-hdr{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.cc-hdr.rd{color:var(--green);}
+.cc-hdr.pb{color:var(--purple);}
+.cc-hdr.eco{color:var(--mid);}
+.cc-row{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;padding:4px 0;border-bottom:1px solid var(--border);}
+.cc-row:last-child{border-bottom:none;}
+.cc-row .ck{color:var(--muted);}
+.cc-row .cv{font-weight:500;}
+
+.tier-ref{background:var(--white);border:1px solid var(--border);border-radius:3px;margin-bottom:26px;overflow:hidden;}
+.tier-ref table{width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:10px;}
+.tier-ref thead tr{background:var(--blue);}
+.tier-ref th{padding:8px 12px;font-size:8px;letter-spacing:2px;color:rgba(255,255,255,0.8);font-weight:400;text-align:left;text-transform:uppercase;}
+.tier-ref tbody tr{border-bottom:1px solid var(--border);}
+.tier-ref tbody tr.tier-active{background:var(--xpale);}
+.tier-ref td{padding:8px 12px;color:var(--text);}
+
+.footnote{font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);text-align:center;padding:16px 0 8px;border-top:1px solid var(--border);letter-spacing:2px;line-height:1.8;}
+
+/* ── EDITABLE EXPENSE CARDS ── */
+.cost-card.editable{cursor:default;position:relative;transition:border-color 0.15s,box-shadow 0.15s;}
+.cost-card.editable:hover{border-color:var(--mid);box-shadow:0 0 0 2px rgba(45,95,166,0.10);}
+.exp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+.exp-input-row{display:flex;align-items:baseline;gap:3px;margin-top:4px;}
+.exp-dollar{font-family:'DM Mono',monospace;font-size:14px;color:var(--gold);font-weight:500;line-height:1;}
+.exp-dollar.pu{color:var(--purple);}
+.exp-input{
+  font-family:'DM Mono',monospace;font-size:18px;font-weight:500;
+  color:var(--gold);background:transparent;border:none;outline:none;
+  border-bottom:1px dashed #c8a03a;width:72px;padding:0 1px 1px;
+  line-height:1;
+}
+.exp-input.pu{color:var(--purple);border-bottom-color:#a78bfa;}
+.exp-input:focus{
+  border-bottom:2px solid var(--mid);color:var(--navy);
+  background:rgba(45,95,166,0.05);border-radius:2px 2px 0 0;
+  width:80px;
+}
+.exp-mo{font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);margin-left:1px;}
+.exp-hint{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:1px;color:var(--border);text-transform:uppercase;margin-top:5px;transition:color 0.15s;}
+.cost-card.editable:hover .exp-hint{color:var(--muted);}
+.exp-section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.reset-costs-btn{
+  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;
+  color:var(--muted);background:none;border:1px solid var(--border);
+  padding:4px 10px;border-radius:2px;cursor:pointer;text-transform:uppercase;
+  transition:all 0.15s;
+}
+.reset-costs-btn:hover{border-color:var(--mid);color:var(--mid);}
+.exp-total-row{
+  display:flex;justify-content:space-between;align-items:center;
+  background:var(--gold-lt);border:1px solid #DFC060;border-radius:3px;
+  padding:10px 14px;margin-bottom:20px;
+}
+.exp-total-row.eco{background:var(--xpale);border-color:var(--pale);}
+.exp-total-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;}
+.exp-total-label.eco{color:var(--mid);}
+.exp-total-val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);letter-spacing:1px;}
+.exp-total-val.eco{color:var(--mid);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <div class="logo">PORTER</div>
+    <div class="logo-tag">Revenue Calculator — v5.1</div>
+  </div>
+  <div class="hdr-right">
+    THREE-MODE INVESTOR VIEW · REAL FIXED COSTS · PORTER CONFIDENTIAL<br>
+    DRIVER PAYOUT TAPERS 75%→70% · MARCH 2026
+  </div>
+</header>
+
+<!-- MODE SELECTOR -->
+<div class="mode-bar">
+  <div class="mode-tab active rd" id="tab-rd" onclick="setMode('rd')">
+    <span class="mode-icon">↩</span>
+    Returns & Delivery
+    <span class="mode-badge badge-rd">Year 1 Focus</span>
+  </div>
+  <div class="mode-divider"></div>
+  <div class="mode-tab pb" id="tab-pb" onclick="setMode('pb')">
+    <span class="mode-icon">⬛</span>
+    Porter Box Only
+    <span class="mode-badge badge-pb">Standalone</span>
+  </div>
+  <div class="mode-divider"></div>
+  <div class="mode-tab eco" id="tab-eco" onclick="setMode('eco')">
+    <span class="mode-icon">◈</span>
+    Full Ecosystem
+    <span class="mode-badge badge-eco">Combined</span>
+  </div>
+  <div class="mode-divider"></div>
+  <div class="mode-tab" id="tab-yr" onclick="setMode('yr')" style="border-bottom-color:transparent;">
+    <span class="mode-icon">📅</span>
+    Annual View
+    <span class="mode-badge" style="background:#1E3A5F;color:#60A5FA;">Year Totals</span>
+  </div>
+</div>
+
+<!-- CONTEXT BANNER -->
+<div class="context-banner ctx-rd" id="ctx-banner">
+  <span>▶</span>
+  <span id="ctx-text">Showing Returns & Delivery only — no Porter Box revenue or hub expenses included. This is your Year 1 investor story.</span>
+</div>
+
+<div class="layout">
+  <!-- LEFT PANEL -->
+  <div class="left">
+    <div class="panel-label">// Transaction Inputs</div>
+
+    <!-- RD + ECO inputs -->
+    <div class="rd-section visible" id="rd-inputs">
+      <div class="input-block">
+        <div class="input-top">
+          <span class="input-name">Item Value</span>
+          <span class="input-val" id="d_item">$125</span>
+        </div>
+        <input type="range" id="itemVal" min="50" max="600" value="125" step="1">
+        <div class="range-ends"><span>$50</span><span>$600</span></div>
+      </div>
+
+      <div class="tier-badge">
+        <div class="tb-label">Active Pricing Tier</div>
+        <div class="tb-val" id="activeTier">$76–125 · 13% base fare</div>
+      </div>
+
+      <div class="input-block">
+        <div class="input-top">
+          <span class="input-name">Distance</span>
+          <span class="input-val" id="d_dist">11 mi</span>
+        </div>
+        <input type="range" id="dist" min="1" max="30" value="11" step="0.5">
+        <div class="range-ends"><span>1 mi</span><span>30 mi</span></div>
+      </div>
+
+      <div class="input-block">
+        <div class="input-top">
+          <span class="input-name">Time</span>
+          <span class="input-val" id="d_time">20 min</span>
+        </div>
+        <input type="range" id="time" min="5" max="90" value="20" step="1">
+        <div class="range-ends"><span>5 min</span><span>90 min</span></div>
+      </div>
+
+      <hr class="divider">
+      <div class="panel-label">// Service Modifier</div>
+      <div class="mod-row">
+        <div class="mod-chip ret active" data-mod="0.90" onclick="setMod(this)">↩ Return 0.9×</div>
+        <div class="mod-chip" data-mod="1.00" onclick="setMod(this)">Standard 1.0×</div>
+        <div class="mod-chip frag" data-mod="1.20" onclick="setMod(this)">⚠ Fragile 1.2×</div>
+        <div class="mod-chip hv" data-mod="1.25" onclick="setMod(this)">◆ Hi-Value 1.25×</div>
+        <div class="mod-chip furn" data-mod="1.50" onclick="setMod(this)">⬛ Furniture 1.5×</div>
+      </div>
+
+      <div class="panel-label" style="margin-top:4px;">// Luggage Size</div>
+      <div class="mod-row">
+        <div class="mod-chip" data-lug="1.00" onclick="setLug(this)">Carry-on 1.0×</div>
+        <div class="mod-chip active" data-lug="1.15" onclick="setLug(this)">1–2 Bags 1.15×</div>
+        <div class="mod-chip" data-lug="1.35" onclick="setLug(this)">3+ Bags 1.35×</div>
+        <div class="mod-chip" data-lug="1.00" onclick="setLug(this)" id="lug-na">N/A</div>
+      </div>
+      <hr class="divider">
+
+      <div class="panel-label">// Driver Payout Override</div>
+      <div class="input-block">
+        <div class="input-top">
+          <span class="input-name">Driver Payout %</span>
+          <span class="input-val" id="d_driverPct" style="color:#2563EB;">75%</span>
+        </div>
+        <input type="range" id="driverPct" min="50" max="85" value="75" step="1">
+        <div class="range-ends"><span>50%</span><span>85%</span></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+        <div class="mod-chip" onclick="setDriverPct(60)">60%</div>
+        <div class="mod-chip" onclick="setDriverPct(65)">65%</div>
+        <div class="mod-chip active" id="dpct_75" onclick="setDriverPct(75)">75% Default</div>
+        <div class="mod-chip" onclick="setDriverPct(80)">80%</div>
+        <div class="mod-chip" onclick="setDriverPct(85)">85%</div>
+      </div>
+      <div style="background:var(--xpale);border:1px solid var(--pale);border-left:3px solid #2563EB;padding:8px 12px;border-radius:3px;margin-bottom:16px;">
+        <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;">Scenario Note</div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--navy);" id="driverPctNote">75% — our standard model. Porter keeps $3 of every $4 earned.</div>
+      </div>
+      <hr class="divider">
+    </div>
+
+    <!-- PB-only inputs -->
+    <div class="pb-section" id="pb-inputs">
+      <div class="input-block">
+        <div class="input-top">
+          <span class="input-name">Avg Session Fee</span>
+          <span class="input-val" id="d_session">$9.99</span>
+        </div>
+        <input type="range" id="sessionFee" min="7" max="20" value="9.99" step="0.01">
+        <div class="range-ends"><span>$7</span><span>$20</span></div>
+      </div>
+      <div class="input-block">
+        <div class="input-top">
+          <span class="input-name">Hub Locations</span>
+          <span class="input-val" id="d_hubs">3</span>
+        </div>
+        <input type="range" id="hubCount" min="1" max="25" value="3" step="1">
+        <div class="range-ends"><span>1</span><span>25</span></div>
+      </div>
+      <div class="input-block">
+        <div class="input-top">
+          <span class="input-name">Cost / Hub / Month</span>
+          <span class="input-val" id="d_hubcost">$200</span>
+        </div>
+        <input type="range" id="hubCost" min="150" max="2000" value="200" step="50">
+        <div class="range-ends"><span>$150</span><span>$2K</span></div>
+      </div>
+      <hr class="divider">
+    </div>
+
+    <!-- VOLUME — always shown -->
+    <div class="panel-label">// Volume Inputs</div>
+    <div class="input-block">
+      <div class="input-top">
+        <span class="input-name">Active Users</span>
+        <span class="input-val" id="d_users">1,000</span>
+      </div>
+      <input type="range" id="users" min="100" max="10000" value="1000" step="100">
+      <div class="range-ends"><span>100</span><span>10,000</span></div>
+    </div>
+
+    <div class="rd-section visible" id="rd-freq">
+      <div class="input-block">
+        <div class="input-top">
+          <span class="input-name">RD Uses / User / Mo</span>
+          <span class="input-val" id="d_rdfreq">2.0×</span>
+        </div>
+        <input type="range" id="rdfreq" min="1" max="7" value="2.0" step="0.1">
+        <div class="range-ends"><span>1×</span><span>7×</span></div>
+      </div>
+    </div>
+
+    <div class="pb-section" id="pb-freq">
+      <div class="input-block">
+        <div class="input-top">
+          <span class="input-name">Box Uses / User / Mo</span>
+          <span class="input-val" id="d_pbfreq">1.4×</span>
+        </div>
+        <input type="range" id="pbfreq" min="0.5" max="5" value="1.4" step="0.1">
+        <div class="range-ends"><span>0.5×</span><span>5×</span></div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- WATERFALL -->
+    <div class="waterfall">
+      <div class="wf-header" id="wf-title">// Per-Transaction Waterfall</div>
+
+      <div id="wf-rd">
+        <div class="wf-sep">Fare Build-Up</div>
+        <div class="wf-row"><span class="wk">Base Fare</span><span class="wv" id="w_base">—</span></div>
+        <div class="wf-row"><span class="wk">Distance ($0.65/mi)</span><span class="wv" id="w_dist">—</span></div>
+        <div class="wf-row"><span class="wk">Time ($0.45/min)</span><span class="wv" id="w_time">—</span></div>
+        <div class="wf-row"><span class="wk">Service Modifier</span><span class="wv" id="w_mod">—</span></div>
+        <div class="wf-row total"><span class="wk">▶ Total Fare</span><span class="wv" id="w_fare">—</span></div>
+        <div class="wf-sep">Revenue Split</div>
+        <div class="wf-row driver-r"><span class="wk">Driver Payout</span><span class="wv" id="w_driver">—</span></div>
+        <div class="wf-row contrib"><span class="wk">Platform Contribution</span><span class="wv" id="w_contrib">—</span></div>
+        <div class="wf-row stripe-r"><span class="wk">Stripe (2.9%+$0.30)</span><span class="wv" id="w_stripe">—</span></div>
+        <div class="wf-row net-r"><span class="wk">▶ Gross Margin / Txn</span><span class="wv" id="w_gm">—</span></div>
+        <div class="wf-sep">Fixed Cost Allocation</div>
+        <div class="wf-row"><span class="wk">Fixed Cost / Txn</span><span class="wv" id="w_fixedper">—</span></div>
+        <div class="wf-row net-r"><span class="wk">▶ True Net / Txn</span><span class="wv" id="w_truenet">—</span></div>
+      </div>
+
+      <div id="wf-pb" style="display:none;">
+        <div class="wf-sep">Session Revenue</div>
+        <div class="wf-row total"><span class="wk">▶ Session Fee</span><span class="wv" id="wp_session">—</span></div>
+        <div class="wf-sep">Costs</div>
+        <div class="wf-row stripe-r"><span class="wk">Stripe (2.9%+$0.30)</span><span class="wv" id="wp_stripe">—</span></div>
+        <div class="wf-row pb-r"><span class="wk">Hub Cost / Session</span><span class="wv" id="wp_hubper">—</span></div>
+        <div class="wf-sep">Platform Take</div>
+        <div class="wf-row net-r"><span class="wk">▶ Net / Session</span><span class="wv" id="wp_net">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right">
+
+    <!-- ── RETURNS & DELIVERY VIEW ── -->
+    <div id="view-rd">
+      <div class="sec-label">// Returns & Delivery — Per Transaction KPIs</div>
+      <div class="kpi-row kpi-4">
+        <div class="kpi k-navy">
+          <div class="kpi-l">Total Fare</div>
+          <div class="kpi-v" id="k_fare">—</div>
+          <div class="kpi-s">after modifier</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">Driver Payout</div>
+          <div class="kpi-v m" id="k_driver">—</div>
+          <div class="kpi-s" id="k_dpct">75% of fare</div>
+        </div>
+        <div class="kpi k-teal">
+          <div class="kpi-l">Platform Contribution</div>
+          <div class="kpi-v t" id="k_contrib">—</div>
+          <div class="kpi-s">before fixed costs</div>
+        </div>
+        <div class="kpi k-green">
+          <div class="kpi-l">Gross Margin / Txn</div>
+          <div class="kpi-v g" id="k_gm">—</div>
+          <div class="kpi-s">after Stripe</div>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-title">// Monthly Revenue Distribution — Returns & Delivery</div>
+        <div class="bar-outer">
+          <div class="bar-seg bs-driver" id="bar_driver">Driver</div>
+          <div class="bar-seg bs-fixed"  id="bar_fixed">Fixed</div>
+          <div class="bar-seg bs-stripe" id="bar_stripe">Stripe</div>
+          <div class="bar-seg bs-profit" id="bar_profit">Profit</div>
+        </div>
+        <div class="bar-legend">
+          <div class="bl-item"><div class="bl-dot" style="background:#2563EB"></div>Driver Payouts</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#D97706"></div>Fixed Costs (no hub)</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#DC2626"></div>Stripe Fees</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#059669"></div>True Net Profit</div>
+        </div>
+      </div>
+
+      <div class="sec-label">// Fixed Cost Breakdown — Returns & Delivery Only (No Hub Expenses)</div>
+      <div class="exp-section-hdr">
+        <span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">✏ Click any field to edit monthly amount</span>
+        <button class="reset-costs-btn" onclick="resetRDCosts()">↺ Reset to Defaults</button>
+      </div>
+      <div class="costs-grid">
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Salaries</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="exp_sal" type="number" min="0" max="100000" step="100" value="8000" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">ops + support staff</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Marketing / CAC</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="exp_mktg" type="number" min="0" max="100000" step="100" value="6000" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">user acquisition</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Technology</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="exp_tech" type="number" min="0" max="50000" step="100" value="2500" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">servers, APIs, maps</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Insurance</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="exp_ins" type="number" min="0" max="50000" step="100" value="3500" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">commercial + liability</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Legal & Compliance</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="exp_leg" type="number" min="0" max="20000" step="100" value="1500" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">contracts + agreements</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Admin</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="exp_admin" type="number" min="0" max="30000" step="100" value="1000" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">payroll processing, accounting, misc</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card inactive"><div class="cc-label">Hub Leases</div><div class="cc-val">$0</div><div class="cc-sub">not applicable — Year 1</div></div>
+      </div>
+      <div class="exp-total-row">
+        <span class="exp-total-label">Total Monthly Fixed Costs</span>
+        <span class="exp-total-val" id="rd_exp_total">—</span>
+      </div>
+
+      <div class="sec-label">// Monthly P&L — Returns & Delivery Only</div>
+      <div class="kpi-row kpi-4">
+        <div class="kpi k-navy"><div class="kpi-l">Gross Revenue</div><div class="kpi-v" id="k_gross">—</div><div class="kpi-s">RD only, no boxes</div></div>
+        <div class="kpi"><div class="kpi-l">Driver Payouts</div><div class="kpi-v r" id="k_payouts">—</div><div class="kpi-s">variable</div></div>
+        <div class="kpi k-gold"><div class="kpi-l">Fixed Costs</div><div class="kpi-v gd" id="k_fixed">—</div><div class="kpi-s">no hub overhead</div></div>
+        <div class="kpi k-green"><div class="kpi-l">True Net Profit</div><div class="kpi-v" id="k_net">—</div><div class="kpi-s" id="k_net_sub">—</div></div>
+      </div>
+
+      <div class="insight rd">
+        <div class="insight-hdr">📈 Returns & Delivery — Investor Signal</div>
+        <div class="insight-grid">
+          <div><div class="ig-v" id="inv_arr" style="color:#34D399">—</div><div class="ig-l">Annual Net (ARR)</div></div>
+          <div><div class="ig-v" id="inv_margin" style="color:#34D399">—</div><div class="ig-l">Net Margin</div></div>
+          <div><div class="ig-v" id="inv_arpu" style="color:#34D399">—</div><div class="ig-l">Revenue / User / Mo</div></div>
+          <div><div class="ig-v" id="inv_break" style="color:#60A5FA">~1,000 users</div><div class="ig-l">Breakeven Point</div></div>
+        </div>
+      </div>
+
+      <div class="sec-label">// Profitability by Growth Phase — Returns & Delivery Only</div>
+      <div class="phase-wrap">
+        <table>
+          <thead><tr>
+            <th>Users</th><th>Phase</th><th>Driver %</th>
+            <th>RD Gross/Mo</th><th>Driver Payouts</th>
+            <th>Fixed (No Hub)</th><th>True Net/Mo</th>
+            <th>Net Margin</th><th>Annual Net</th>
+          </tr></thead>
+          <tbody id="rdTable"></tbody>
+        </table>
+      </div>
+
+      <div class="sec-label">// Pricing Tier Reference — Active Tier Highlighted</div>
+      <div class="tier-ref">
+        <table>
+          <thead><tr>
+            <th>Tier</th><th>Base Fare</th>
+            <th>Sample (5mi/18min)</th>
+            <th>w/ Return (0.9×)</th>
+            <th>w/ Fragile (1.2×)</th>
+            <th>w/ Furniture (1.5×)</th>
+          </tr></thead>
+          <tbody id="tierTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PORTER BOX VIEW ── -->
+    <div id="view-pb" style="display:none;">
+      <div class="sec-label">// Porter Box — Per Session KPIs</div>
+      <div class="kpi-row kpi-4">
+        <div class="kpi k-purple">
+          <div class="kpi-l">Session Fee</div>
+          <div class="kpi-v pu" id="kp_fee">—</div>
+          <div class="kpi-s">per box session</div>
+        </div>
+        <div class="kpi k-purple">
+          <div class="kpi-l">Hub Cost / Session</div>
+          <div class="kpi-v pu" id="kp_hubper">—</div>
+          <div class="kpi-s">based on utilization</div>
+        </div>
+        <div class="kpi k-teal">
+          <div class="kpi-l">Stripe Fee / Session</div>
+          <div class="kpi-v t" id="kp_stripe">—</div>
+          <div class="kpi-s">2.9% + $0.30</div>
+        </div>
+        <div class="kpi k-green">
+          <div class="kpi-l">Net / Session</div>
+          <div class="kpi-v" id="kp_net">—</div>
+          <div class="kpi-s">pure platform revenue</div>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-title">// Porter Box Revenue Distribution</div>
+        <div class="bar-outer">
+          <div class="bar-seg bs-hub"    id="barp_hub">Hub Cost</div>
+          <div class="bar-seg bs-stripe" id="barp_stripe">Stripe</div>
+          <div class="bar-seg bs-fixed"  id="barp_fixed">Fixed Ops</div>
+          <div class="bar-seg bs-profit" id="barp_profit">Profit</div>
+        </div>
+        <div class="bar-legend">
+          <div class="bl-item"><div class="bl-dot" style="background:#7C3AED"></div>Hub Partner Cost</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#DC2626"></div>Stripe Fees</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#D97706"></div>Fixed Ops (no drivers)</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#059669"></div>Net Profit</div>
+        </div>
+      </div>
+
+      <div class="sec-label">// Porter Box Cost Breakdown</div>
+      <div class="exp-section-hdr">
+        <span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">✏ Click any field to edit — hub costs controlled by sliders above</span>
+        <button class="reset-costs-btn" onclick="resetPBCosts()">↺ Reset to Defaults</button>
+      </div>
+      <div class="costs-grid">
+        <div class="cost-card pb-cost"><div class="cc-label pu">Hub Partner Costs</div><div class="cc-val pu" id="cpp_hub">—</div><div class="cc-sub">controlled by hub sliders above</div></div>
+        <div class="cost-card pb-cost"><div class="cc-label pu">Hub Locations</div><div class="cc-val pu" id="cpp_locs">—</div><div class="cc-sub">active mom & pop hubs</div></div>
+        <div class="cost-card pb-cost"><div class="cc-label pu">Sessions / Hub / Mo</div><div class="cc-val pu" id="cpp_util">—</div><div class="cc-sub">utilization rate</div></div>
+        <div class="cost-card editable pb-cost">
+          <div class="exp-top"><div class="cc-label pu">Salaries</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar pu">$</span>
+            <input class="exp-input pu" id="pb_exp_sal" type="number" min="0" max="50000" step="100" value="4000" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">ops only — no driver mgmt</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable pb-cost">
+          <div class="exp-top"><div class="cc-label pu">Marketing</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar pu">$</span>
+            <input class="exp-input pu" id="pb_exp_mktg" type="number" min="0" max="30000" step="100" value="2000" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">box awareness campaigns</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable pb-cost">
+          <div class="exp-top"><div class="cc-label pu">Technology</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar pu">$</span>
+            <input class="exp-input pu" id="pb_exp_tech" type="number" min="0" max="20000" step="100" value="1500" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">locker app + QR system</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable pb-cost">
+          <div class="exp-top"><div class="cc-label pu">Insurance</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar pu">$</span>
+            <input class="exp-input pu" id="pb_exp_ins" type="number" min="0" max="20000" step="100" value="2000" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">storage liability coverage</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable pb-cost">
+          <div class="exp-top"><div class="cc-label pu">Legal & Admin</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar pu">$</span>
+            <input class="exp-input pu" id="pb_exp_leg" type="number" min="0" max="10000" step="100" value="1000" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">hub agreements, accounting</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card inactive"><div class="cc-label">Driver Payouts</div><div class="cc-val">$0</div><div class="cc-sub">no drivers — box only</div></div>
+      </div>
+      <div class="exp-total-row" style="background:var(--purple-lt);border-color:#C4B5FD;margin-bottom:20px;">
+        <span class="exp-total-label" style="color:var(--purple);">Total Porter Box Fixed Costs / Month</span>
+        <span class="exp-total-val" style="color:var(--purple);" id="pb_exp_total">—</span>
+      </div>
+
+      <div class="sec-label">// Monthly P&L — Porter Box Standalone</div>
+      <div class="kpi-row kpi-4">
+        <div class="kpi k-purple"><div class="kpi-l">Box Gross Revenue</div><div class="kpi-v pu" id="kp_gross">—</div><div class="kpi-s">sessions × fee</div></div>
+        <div class="kpi k-purple"><div class="kpi-l">Hub Partner Costs</div><div class="kpi-v r" id="kp_hubcost">—</div><div class="kpi-s">your biggest PB expense</div></div>
+        <div class="kpi k-gold"><div class="kpi-l">Fixed Ops Costs</div><div class="kpi-v gd" id="kp_fixed">—</div><div class="kpi-s">reduced — no drivers</div></div>
+        <div class="kpi k-green"><div class="kpi-l">True Net Profit</div><div class="kpi-v" id="kp_truenet">—</div><div class="kpi-s" id="kp_net_sub">—</div></div>
+      </div>
+
+      <div class="insight pb">
+        <div class="insight-hdr">⬛ Porter Box — Investor Signal</div>
+        <div class="insight-grid">
+          <div><div class="ig-v" id="invp_arr" style="color:#C084FC">—</div><div class="ig-l">Annual Net (ARR)</div></div>
+          <div><div class="ig-v" id="invp_margin" style="color:#C084FC">—</div><div class="ig-l">Net Margin</div></div>
+          <div><div class="ig-v" id="invp_arpu" style="color:#C084FC">—</div><div class="ig-l">Revenue / User / Mo</div></div>
+          <div><div class="ig-v" style="color:#60A5FA">$200/mo</div><div class="ig-l">Max Hub Partner Cost</div></div>
+        </div>
+      </div>
+
+      <div class="sec-label">// Profitability by Growth Phase — Porter Box Only</div>
+      <div class="phase-wrap">
+        <table>
+          <thead><tr>
+            <th>Users</th><th>Box Uses/Mo</th><th>Sessions/Mo</th>
+            <th>Box Gross</th><th>Hub Costs</th>
+            <th>Fixed Ops</th><th>True Net/Mo</th>
+            <th>Net Margin</th><th>Annual Net</th>
+          </tr></thead>
+          <tbody id="pbTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── FULL ECOSYSTEM VIEW ── -->
+    <div id="view-eco" style="display:none;">
+      <div class="sec-label">// Full Ecosystem — Side-by-Side Comparison</div>
+      <div class="compare-strip">
+        <div class="compare-card rd">
+          <div class="cc-hdr rd">↩ Returns & Delivery</div>
+          <div class="cc-row"><span class="ck">Gross/Mo</span><span class="cv" id="eco_rd_gross" style="color:var(--green)">—</span></div>
+          <div class="cc-row"><span class="ck">Driver Payouts</span><span class="cv" id="eco_rd_payouts" style="color:var(--red)">—</span></div>
+          <div class="cc-row"><span class="ck">Fixed Costs</span><span class="cv" id="eco_rd_fixed" style="color:var(--gold)">—</span></div>
+          <div class="cc-row"><span class="ck">Net/Mo</span><span class="cv" id="eco_rd_net">—</span></div>
+          <div class="cc-row"><span class="ck">Net Margin</span><span class="cv" id="eco_rd_margin">—</span></div>
+        </div>
+        <div class="compare-card pb">
+          <div class="cc-hdr pb">⬛ Porter Box</div>
+          <div class="cc-row"><span class="ck">Gross/Mo</span><span class="cv" id="eco_pb_gross" style="color:var(--purple)">—</span></div>
+          <div class="cc-row"><span class="ck">Hub Costs</span><span class="cv" id="eco_pb_hubcost" style="color:var(--red)">—</span></div>
+          <div class="cc-row"><span class="ck">Fixed Ops</span><span class="cv" id="eco_pb_fixed" style="color:var(--gold)">—</span></div>
+          <div class="cc-row"><span class="ck">Net/Mo</span><span class="cv" id="eco_pb_net">—</span></div>
+          <div class="cc-row"><span class="ck">Net Margin</span><span class="cv" id="eco_pb_margin">—</span></div>
+        </div>
+        <div class="compare-card eco">
+          <div class="cc-hdr eco">◈ Combined Ecosystem</div>
+          <div class="cc-row"><span class="ck">Total Gross/Mo</span><span class="cv" id="eco_total_gross" style="color:var(--mid)">—</span></div>
+          <div class="cc-row"><span class="ck">All Payouts+Costs</span><span class="cv" id="eco_total_costs" style="color:var(--red)">—</span></div>
+          <div class="cc-row"><span class="ck">Fixed Costs</span><span class="cv" id="eco_total_fixed" style="color:var(--gold)">—</span></div>
+          <div class="cc-row"><span class="ck">True Net/Mo</span><span class="cv" id="eco_total_net">—</span></div>
+          <div class="cc-row"><span class="ck">Blended Margin</span><span class="cv" id="eco_total_margin">—</span></div>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-title">// Full Ecosystem Monthly Revenue Distribution</div>
+        <div class="bar-outer">
+          <div class="bar-seg bs-driver" id="bare_driver">Driver</div>
+          <div class="bar-seg bs-hub"    id="bare_hub">Hub</div>
+          <div class="bar-seg bs-fixed"  id="bare_fixed">Fixed</div>
+          <div class="bar-seg bs-stripe" id="bare_stripe">Stripe</div>
+          <div class="bar-seg bs-profit" id="bare_profit">Profit</div>
+        </div>
+        <div class="bar-legend">
+          <div class="bl-item"><div class="bl-dot" style="background:#2563EB"></div>Driver Payouts (RD)</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#7C3AED"></div>Hub Partner Costs (PB)</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#D97706"></div>Fixed Operating Costs</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#DC2626"></div>Stripe Fees</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#059669"></div>True Net Profit</div>
+        </div>
+      </div>
+
+      <div class="sec-label">// Monthly P&L — Full Ecosystem KPIs</div>
+      <div class="sec-label" style="font-size:8px;color:var(--muted);border:none;padding:0;margin-top:-18px;margin-bottom:16px;letter-spacing:1px;">✏ Adjust fixed costs below — both RD and Ecosystem P&L update live</div>
+
+      <!-- ECO EDITABLE COSTS -->
+      <div class="exp-section-hdr">
+        <span style="font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">// Full Ecosystem Fixed Costs (Monthly)</span>
+        <button class="reset-costs-btn" onclick="resetEcoCosts()">↺ Reset to Defaults</button>
+      </div>
+      <div class="costs-grid" style="margin-bottom:8px;">
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Salaries</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="eco_exp_sal" type="number" min="0" max="200000" step="100" value="8000" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">full team incl. PB ops</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Marketing / CAC</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="eco_exp_mktg" type="number" min="0" max="200000" step="100" value="6000" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">combined acquisition</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Technology</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="eco_exp_tech" type="number" min="0" max="100000" step="100" value="2500" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">RD + PB app + APIs</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Insurance</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="eco_exp_ins" type="number" min="0" max="100000" step="100" value="3500" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">commercial + liability</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Legal & Compliance</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="eco_exp_leg" type="number" min="0" max="50000" step="100" value="1500" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">contracts + compliance</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Admin</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="eco_exp_admin" type="number" min="0" max="50000" step="100" value="1000" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">payroll processing, accounting, misc</div>
+          <div class="exp-hint">editable</div>
+        </div>
+        <div class="cost-card editable">
+          <div class="exp-top"><div class="cc-label">Hub Leases</div></div>
+          <div class="exp-input-row">
+            <span class="exp-dollar">$</span>
+            <input class="exp-input" id="eco_exp_hub" type="number" min="0" max="100000" step="100" value="4000" onchange="update()" oninput="update()">
+            <span class="exp-mo">/mo</span>
+          </div>
+          <div class="cc-sub" style="margin-top:5px;">porter box locations</div>
+          <div class="exp-hint">editable</div>
+        </div>
+      </div>
+      <div class="exp-total-row eco" style="margin-bottom:20px;">
+        <span class="exp-total-label eco">Total Ecosystem Fixed Costs / Month</span>
+        <span class="exp-total-val eco" id="eco_exp_total">—</span>
+      </div>
+
+      <div class="kpi-row kpi-4">
+        <div class="kpi k-navy"><div class="kpi-l">Total Gross Revenue</div><div class="kpi-v" id="ke_gross">—</div><div class="kpi-s">RD + PB combined</div></div>
+        <div class="kpi"><div class="kpi-l">Driver Payouts</div><div class="kpi-v r" id="ke_driver">—</div><div class="kpi-s">RD only</div></div>
+        <div class="kpi k-gold"><div class="kpi-l">All Fixed Costs</div><div class="kpi-v gd" id="ke_fixed">—</div><div class="kpi-s">incl. hub leases</div></div>
+        <div class="kpi k-green"><div class="kpi-l">True Net Profit</div><div class="kpi-v" id="ke_net">—</div><div class="kpi-s" id="ke_net_sub">—</div></div>
+      </div>
+
+      <div class="insight eco">
+        <div class="insight-hdr">◈ Full Ecosystem — Investor Signal</div>
+        <div class="insight-grid">
+          <div><div class="ig-v" id="inve_arr" style="color:#34D399">—</div><div class="ig-l">Annual Net (ARR)</div></div>
+          <div><div class="ig-v" id="inve_margin" style="color:#34D399">—</div><div class="ig-l">Blended Net Margin</div></div>
+          <div><div class="ig-v" id="inve_arpu" style="color:#34D399">—</div><div class="ig-l">Revenue / User / Mo</div></div>
+          <div><div class="ig-v" id="inve_uplift" style="color:#60A5FA">—</div><div class="ig-l">PB Revenue Uplift</div></div>
+        </div>
+      </div>
+
+      <div class="sec-label">// Full Ecosystem Profitability by Phase</div>
+      <div class="phase-wrap">
+        <table>
+          <thead><tr>
+            <th>Users</th><th>Driver %</th>
+            <th>RD Gross</th><th>PB Gross</th>
+            <th>Total Gross</th><th>All Payouts</th>
+            <th>All Fixed</th><th>True Net/Mo</th>
+            <th>Margin</th><th>Annual Net</th>
+          </tr></thead>
+          <tbody id="ecoTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ANNUAL VIEW ── -->
+    <div id="view-yr" style="display:none;">
+      <div class="sec-label">// Annual Revenue Summary — Current Inputs × 12 Months</div>
+
+      <!-- Annual KPI strip -->
+      <div class="kpi-row kpi-4" style="margin-bottom:26px;">
+        <div class="kpi k-navy">
+          <div class="kpi-l">Annual Gross Revenue</div>
+          <div class="kpi-v" id="yr_gross">—</div>
+          <div class="kpi-s">monthly × 12</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">Annual Driver Payouts</div>
+          <div class="kpi-v r" id="yr_payouts">—</div>
+          <div class="kpi-s">variable cost</div>
+        </div>
+        <div class="kpi k-gold">
+          <div class="kpi-l">Annual Fixed Costs</div>
+          <div class="kpi-v gd" id="yr_fixed">—</div>
+          <div class="kpi-s">operating overhead</div>
+        </div>
+        <div class="kpi k-green">
+          <div class="kpi-l">Annual Net Profit</div>
+          <div class="kpi-v" id="yr_net">—</div>
+          <div class="kpi-s" id="yr_net_sub">—</div>
+        </div>
+      </div>
+
+      <!-- Annual waterfall bar -->
+      <div class="bar-wrap">
+        <div class="bar-title">// Annual Revenue Distribution</div>
+        <div class="bar-outer">
+          <div class="bar-seg bs-driver" id="ybar_driver">Driver</div>
+          <div class="bar-seg bs-hub"    id="ybar_hub" style="display:none;">Hub</div>
+          <div class="bar-seg bs-fixed"  id="ybar_fixed">Fixed</div>
+          <div class="bar-seg bs-stripe" id="ybar_stripe">Stripe</div>
+          <div class="bar-seg bs-profit" id="ybar_profit">Profit</div>
+        </div>
+        <div class="bar-legend">
+          <div class="bl-item"><div class="bl-dot" style="background:#2563EB"></div>Driver Payouts</div>
+          <div class="bl-item" id="yleg_hub" style="display:none;"><div class="bl-dot" style="background:#7C3AED"></div>Hub Costs</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#D97706"></div>Fixed Costs</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#DC2626"></div>Stripe Fees</div>
+          <div class="bl-item"><div class="bl-dot" style="background:#059669"></div>Net Profit</div>
+        </div>
+      </div>
+
+      <!-- Annual mode toggle -->
+      <div style="display:flex;gap:8px;margin-bottom:22px;align-items:center;">
+        <span style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">Showing:</span>
+        <div class="mod-chip active ret" id="yr_rd_btn" onclick="setYrMode('rd')">↩ Returns & Delivery</div>
+        <div class="mod-chip" id="yr_pb_btn" onclick="setYrMode('pb')" style="color:var(--purple);border-color:#C4B5FD;">⬛ Porter Box</div>
+        <div class="mod-chip" id="yr_eco_btn" onclick="setYrMode('eco')">◈ Full Ecosystem</div>
+      </div>
+
+      <!-- Annual P&L breakdown table -->
+      <div class="sec-label">// Annual P&L — Line by Line</div>
+      <div class="phase-wrap" style="margin-bottom:26px;">
+        <table>
+          <thead><tr>
+            <th>Line Item</th>
+            <th>Monthly Amount</th>
+            <th>× 12 Months</th>
+            <th>Annual Total</th>
+            <th>% of Gross</th>
+          </tr></thead>
+          <tbody id="yrPLTable"></tbody>
+        </table>
+      </div>
+
+      <!-- Annual growth phase table -->
+      <div class="sec-label">// Annual Net at Every Growth Phase — All 9 Milestones</div>
+      <div class="phase-wrap" style="margin-bottom:26px;">
+        <table>
+          <thead><tr>
+            <th>Users</th>
+            <th>Driver %</th>
+            <th>Monthly Gross</th>
+            <th>Annual Gross</th>
+            <th>Monthly Fixed</th>
+            <th>Annual Fixed</th>
+            <th>Monthly Net</th>
+            <th>Annual Net</th>
+            <th>Net Margin</th>
+          </tr></thead>
+          <tbody id="yrPhaseTable"></tbody>
+        </table>
+      </div>
+
+      <!-- 3-year annual summary -->
+      <div class="insight eco">
+        <div class="insight-hdr">📅 3-Year Annual Snapshot</div>
+        <div class="insight-grid">
+          <div><div class="ig-v" id="yr3_y1" style="color:#F87171">—</div><div class="ig-l">Year 1 Net (2025)</div></div>
+          <div><div class="ig-v" id="yr3_y2" style="color:#FBBF24">—</div><div class="ig-l">Year 2 Net (2026)</div></div>
+          <div><div class="ig-v" id="yr3_y3" style="color:#34D399">—</div><div class="ig-l">Year 3 Net (2027)</div></div>
+          <div><div class="ig-v" id="yr3_cum" style="color:#60A5FA">—</div><div class="ig-l">3-Year Cumulative</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      PORTER CONFIDENTIAL · INTERNAL USE ONLY · v5.2 · MARCH 2026<br>
+      RD FORMULA: BASE+(MI×$0.65)+(MIN×$0.45)×MODIFIER · DRIVER PAYOUT ADJUSTABLE 50–85% · ADMIN CATEGORY INCLUDED<br>
+      FIXED COSTS FULLY EDITABLE · HUB COSTS: $150–$300/LOCATION/MO · ANNUAL VIEW SHOWS MONTHLY × 12
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONSTANTS ───
+const DIST_R=0.65,TIME_R=0.45,PROC_P=0.029,PROC_F=0.30;
+const TIERS=[
+  {label:"$50–75",  min:50, max:75,  type:"flat",rate:13},
+  {label:"$76–125", min:76, max:125, type:"pct", rate:0.13},
+  {label:"$126–200",min:126,max:200, type:"pct", rate:0.11},
+  {label:"$201–300",min:201,max:300, type:"pct", rate:0.10},
+  {label:"$301–400",min:301,max:400, type:"pct", rate:0.09},
+  {label:"$401–500",min:401,max:500, type:"pct", rate:0.08},
+  {label:"$501+",   min:501,max:9999,type:"pct", rate:0.07},
+];
+
+// ─── PHASE DATA ───
+const PHASES=[
+  {u:500,  dp:0.75,fare:30,psU:1.8,pbU:1.2,sal:6000, mktg:5000, tech:2000,ins:3000,leg:1500,hub:3000},
+  {u:1000, dp:0.75,fare:32,psU:2.0,pbU:1.4,sal:8000, mktg:6000, tech:2500,ins:3500,leg:1500,hub:4000},
+  {u:1500, dp:0.74,fare:34,psU:2.2,pbU:1.6,sal:10000,mktg:7000, tech:2500,ins:3500,leg:1500,hub:6000},
+  {u:2000, dp:0.74,fare:34,psU:2.5,pbU:1.8,sal:10000,mktg:8000, tech:3000,ins:4000,leg:1500,hub:6000},
+  {u:2500, dp:0.73,fare:36,psU:2.6,pbU:1.9,sal:14000,mktg:10000,tech:3500,ins:4000,leg:2000,hub:8000},
+  {u:3500, dp:0.73,fare:36,psU:2.7,pbU:2.0,sal:14000,mktg:10000,tech:3500,ins:4500,leg:2000,hub:8000},
+  {u:5000, dp:0.72,fare:38,psU:3.0,pbU:2.2,sal:18000,mktg:12000,tech:4000,ins:5000,leg:2000,hub:10000},
+  {u:7500, dp:0.71,fare:40,psU:3.2,pbU:2.4,sal:25000,mktg:15000,tech:6000,ins:6000,leg:3000,hub:15000},
+  {u:10000,dp:0.70,fare:42,psU:3.5,pbU:2.8,sal:32000,mktg:20000,tech:8000,ins:7500,leg:3500,hub:20000},
+];
+
+const PB_DEFAULTS={sal:4000,mktg:2000,tech:1500,ins:2000,leg:1000};
+
+function getPBCosts(){
+  return{
+    sal:  Math.max(0,+document.getElementById('pb_exp_sal').value  ||0),
+    mktg: Math.max(0,+document.getElementById('pb_exp_mktg').value ||0),
+    tech: Math.max(0,+document.getElementById('pb_exp_tech').value ||0),
+    ins:  Math.max(0,+document.getElementById('pb_exp_ins').value  ||0),
+    leg:  Math.max(0,+document.getElementById('pb_exp_leg').value  ||0),
+  };
+}
+function resetPBCosts(){
+  Object.entries(PB_DEFAULTS).forEach(([k,v])=>{
+    const el=document.getElementById('pb_exp_'+k);if(el)el.value=v;
+  });update();
+}
+
+function getSurge(u){
+  if(u<=500)return 0.02;if(u<=1000)return 0.03;if(u<=2000)return 0.05;
+  if(u<=3500)return 0.07;if(u<=5000)return 0.08;if(u<=7500)return 0.09;return 0.10;
+}
+
+// ─── STATE ───
+let mode='rd', currentMod=0.90, currentLug=1.15, yrMode='rd';
+let manualDriverPct=null; // null = use phase-based taper
+
+function setDriverPct(pct){
+  manualDriverPct=pct/100;
+  document.getElementById('driverPct').value=pct;
+  document.getElementById('d_driverPct').textContent=pct+'%';
+  // Update quick-set chips
+  document.querySelectorAll('[onclick^="setDriverPct"]').forEach(c=>c.classList.remove('active'));
+  const notes={60:'60% — aggressive margin capture. Watch Porter retention carefully.',65:'65% — below market. Strong margins but supply risk.',75:'75% — our standard model. Porter keeps $3 of every $4 earned.',80:'80% — Porter-friendly. Great for recruitment and retention.',85:'85% — maximum supply incentive. Thin platform margin.'};
+  document.getElementById('driverPctNote').textContent=notes[pct]||pct+'% — custom scenario.';
+  update();
+}
+function setYrMode(m){
+  yrMode=m;
+  ['rd','pb','eco'].forEach(t=>{
+    const btn=document.getElementById('yr_'+t+'_btn');
+    if(btn){btn.classList.remove('active','ret');if(t===m){btn.classList.add('active');if(t==='rd')btn.classList.add('ret');}}
+  });
+  updateYrView();
+}
+function getDriverPct(users){
+  if(manualDriverPct!==null) return manualDriverPct;
+  if(users<=1000)return 0.75;if(users<=2000)return 0.74;
+  if(users<=3500)return 0.73;if(users<=5000)return 0.72;
+  if(users<=7500)return 0.71;return 0.70;
+}
+
+// ─── FORMATTERS ───
+function f$(n,d=2){const s=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});return(n<0?'−$':'$')+s;}
+function fK(n){const a=Math.abs(n);let s;if(a>=1000000)s='$'+(a/1e6).toFixed(2)+'M';else if(a>=1000)s='$'+(a/1000).toFixed(1)+'K';else s='$'+a.toFixed(0);return n<0?'−'+s:s;}
+function fN(n){return Math.round(n).toLocaleString('en-US');}
+function fP(n){return(n*100).toFixed(1)+'%';}
+
+// ─── MODE SWITCH ───
+function setMode(m){
+  mode=m;
+  ['rd','pb','eco','yr'].forEach(t=>{
+    const tab=document.getElementById('tab-'+t);
+    const view=document.getElementById('view-'+t);
+    if(tab){tab.classList.remove('active','rd','pb','eco');if(t===m)tab.classList.add('active',t);}
+    if(view) view.style.display=t===m?'block':'none';
+  });
+
+  // show/hide left panel sections
+  document.querySelectorAll('.rd-section').forEach(el=>el.classList.toggle('visible',m!=='pb'));
+  document.querySelectorAll('.pb-section').forEach(el=>el.classList.toggle('visible',m==='pb'));
+  document.getElementById('wf-rd').style.display=m==='pb'?'none':'block';
+  document.getElementById('wf-pb').style.display=m==='pb'?'block':'none';
+
+  // banner
+  const banner=document.getElementById('ctx-banner');
+  const ctx=document.getElementById('ctx-text');
+  banner.className='context-banner';
+  if(m==='rd'){
+    banner.classList.add('ctx-rd');
+    ctx.textContent='Showing Returns & Delivery only — no Porter Box revenue or hub expenses. Your Year 1 investor story.';
+  } else if(m==='pb'){
+    banner.classList.add('ctx-pb');
+    ctx.textContent='Showing Porter Box standalone — no driver payouts. Adjust hub count and session fee below.';
+  } else if(m==='eco'){
+    banner.classList.add('ctx-eco');
+    ctx.textContent='Full ecosystem view — Returns & Delivery + Porter Box combined. Your Year 2+ story.';
+  } else {
+    banner.classList.add('ctx-eco');
+    ctx.textContent='Annual view — all monthly figures × 12. Switch between RD, PB, and Full Ecosystem using the toggles below.';
+  }
+
+  if(m==='yr') updateYrView();
+  else update();
+}
+
+function setMod(el){
+  document.querySelectorAll('.mod-chip[data-mod]').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');currentMod=parseFloat(el.dataset.mod);update();
+}
+function setLug(el){
+  document.querySelectorAll('.mod-chip[data-lug]').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');currentLug=parseFloat(el.dataset.lug);update();
+}
+
+// ─── PHASE BADGE ───
+function phaseBadge(net,u){
+  if(net<0)return['ph-build','▲ Building'];
+  if(Math.abs(net)<5000)return['ph-break','≈ Breakeven'];
+  if(u>=5000)return['ph-scale','↑ Scaling'];
+  return['ph-profit','✓ Profitable'];
+}
+
+// ─── DEFAULT COSTS (for reset) ───
+const RD_DEFAULTS={sal:8000,mktg:6000,tech:2500,ins:3500,leg:1500,admin:1000};
+const ECO_DEFAULTS={sal:8000,mktg:6000,tech:2500,ins:3500,leg:1500,admin:1000,hub:4000};
+
+function getRDCosts(){
+  return{
+    sal:  Math.max(0,+document.getElementById('exp_sal').value  ||0),
+    mktg: Math.max(0,+document.getElementById('exp_mktg').value ||0),
+    tech: Math.max(0,+document.getElementById('exp_tech').value ||0),
+    ins:  Math.max(0,+document.getElementById('exp_ins').value  ||0),
+    leg:  Math.max(0,+document.getElementById('exp_leg').value  ||0),
+    admin:Math.max(0,+document.getElementById('exp_admin').value||0),
+  };
+}
+function getEcoCosts(){
+  return{
+    sal:  Math.max(0,+document.getElementById('eco_exp_sal').value  ||0),
+    mktg: Math.max(0,+document.getElementById('eco_exp_mktg').value ||0),
+    tech: Math.max(0,+document.getElementById('eco_exp_tech').value ||0),
+    ins:  Math.max(0,+document.getElementById('eco_exp_ins').value  ||0),
+    leg:  Math.max(0,+document.getElementById('eco_exp_leg').value  ||0),
+    admin:Math.max(0,+document.getElementById('eco_exp_admin').value||0),
+    hub:  Math.max(0,+document.getElementById('eco_exp_hub').value  ||0),
+  };
+}
+function resetRDCosts(){
+  Object.entries(RD_DEFAULTS).forEach(([k,v])=>{
+    const el=document.getElementById('exp_'+k);if(el)el.value=v;
+  });update();
+}
+function resetEcoCosts(){
+  Object.entries(ECO_DEFAULTS).forEach(([k,v])=>{
+    const el=document.getElementById('eco_exp_'+k);if(el)el.value=v;
+  });update();
+}
+
+// ─── COMPUTE RD ───
+function computeRD(users, rdFreq){
+  const p=PHASES.find(x=>x.u===users)||PHASES[PHASES.length-1];
+  const surge=getSurge(users);
+  const psTxns=users*rdFreq;
+  const psGross=psTxns*p.fare;
+  const surgeRev=psGross*surge;
+  const rdGross=psGross+surgeRev;
+  const dp=getDriverPct(users);
+  const payouts=rdGross*dp;
+  const stripeFee=rdGross*PROC_P+psTxns*PROC_F;
+  const c=getRDCosts();
+  const fixed=c.sal+c.mktg+c.tech+c.ins+c.leg+c.admin;
+  const platMarg=rdGross-payouts-stripeFee;
+  const net=platMarg-fixed;
+  return{gross:rdGross,payouts,stripe:stripeFee,fixed,platMarg,net,dp,
+         txns:psTxns,sal:c.sal,mktg:c.mktg,tech:c.tech,ins:c.ins,leg:c.leg,admin:c.admin};
+}
+
+// ─── COMPUTE PB ───
+function computePB(users, pbFreq, sessionFee, hubCount, hubCost){
+  const sessions=users*pbFreq;
+  const gross=sessions*sessionFee;
+  const stripeFee=gross*PROC_P+sessions*PROC_F;
+  const totalHubCost=hubCount*hubCost;
+  const hubPerSession=sessions>0?totalHubCost/sessions:0;
+  const util=sessions>0?(sessions/hubCount).toFixed(1):0;
+  const c=getPBCosts();
+  const fixed=c.sal+c.mktg+c.tech+c.ins+c.leg;
+  const net=gross-stripeFee-totalHubCost-fixed;
+  return{gross,stripe:stripeFee,hubTotal:totalHubCost,hubPer:hubPerSession,
+         fixed,net,sessions,util,sal:c.sal,mktg:c.mktg,tech:c.tech,ins:c.ins,leg:c.leg};
+}
+
+// ─── MAIN UPDATE ───
+function update(){
+  const users   =+document.getElementById('users').value;
+  const rdFreq  =+document.getElementById('rdfreq').value;
+  const pbFreq  =+document.getElementById('pbfreq').value;
+  const sessionFee=+document.getElementById('sessionFee').value;
+  const hubCount=+document.getElementById('hubCount').value;
+  const hubCost =+document.getElementById('hubCost').value;
+  const itemVal =+document.getElementById('itemVal').value;
+  const dist    =+document.getElementById('dist').value;
+  const time    =+document.getElementById('time').value;
+
+  // Labels
+  document.getElementById('d_users').textContent  = fN(users);
+  document.getElementById('d_rdfreq').textContent = rdFreq.toFixed(1)+'×';
+  document.getElementById('d_pbfreq').textContent = pbFreq.toFixed(1)+'×';
+  document.getElementById('d_item').textContent   = '$'+itemVal;
+  document.getElementById('d_dist').textContent   = dist+' mi';
+  document.getElementById('d_time').textContent   = time+' min';
+  document.getElementById('d_session').textContent= '$'+sessionFee.toFixed(2);
+  document.getElementById('d_hubs').textContent   = hubCount;
+  document.getElementById('d_hubcost').textContent= '$'+hubCost;
+
+  // Sync driver pct slider
+  const sliderDp=+document.getElementById('driverPct').value;
+  document.getElementById('d_driverPct').textContent=sliderDp+'%';
+  if(manualDriverPct===null||Math.round(manualDriverPct*100)!==sliderDp){
+    manualDriverPct=sliderDp/100;
+  }
+
+  // Tier
+  const tier=TIERS.find(t=>itemVal>=t.min&&itemVal<=t.max);
+  document.getElementById('activeTier').textContent=
+    tier.type==='flat'?`${tier.label} · $${tier.rate} flat`:`${tier.label} · ${(tier.rate*100).toFixed(0)}% base fare`;
+
+  // Per-transaction
+  const base  =tier.type==='flat'?tier.rate:itemVal*tier.rate;
+  const distC =dist*DIST_R; const timeC=time*TIME_R;
+  const sub   =base+distC+timeC;
+  const effMod=currentMod*currentLug;
+  const fare  =sub*effMod;
+  const dp    =PHASES.find(p=>p.u===closestPhaseU(users))?.dp||0.75;
+  const driver=fare*dp;
+  const contrib=fare-driver;
+  const stripe=fare*PROC_P+PROC_F;
+  const gm    =contrib-stripe;
+
+  const rd=computeRD(users,rdFreq);
+  const pb=computePB(users,pbFreq,sessionFee,hubCount,hubCost);
+  const allTxns=rd.txns;
+  const fixedPerTxn=allTxns>0?rd.fixed/allTxns:0;
+  const trueNetTxn=gm-fixedPerTxn;
+
+  // Waterfall RD
+  document.getElementById('w_base').textContent   = f$(base);
+  document.getElementById('w_dist').textContent   = f$(distC);
+  document.getElementById('w_time').textContent   = f$(timeC);
+  document.getElementById('w_mod').textContent    = `×${effMod.toFixed(2)}`;
+  document.getElementById('w_fare').textContent   = f$(fare);
+  document.getElementById('w_driver').textContent = f$(driver)+` (${(dp*100).toFixed(0)}%)`;
+  document.getElementById('w_contrib').textContent= f$(contrib);
+  document.getElementById('w_stripe').textContent = '−'+f$(stripe);
+  document.getElementById('w_gm').textContent     = f$(gm);
+  document.getElementById('w_fixedper').textContent=allTxns>0?'−'+f$(fixedPerTxn)+'/txn':'—';
+  document.getElementById('w_truenet').textContent = f$(trueNetTxn);
+
+  // Waterfall PB
+  const pbStripe=sessionFee*PROC_P+PROC_F;
+  const pbHubPer=pb.sessions>0?pb.hubTotal/pb.sessions:0;
+  const pbNetPer=sessionFee-pbStripe-pbHubPer;
+  document.getElementById('wp_session').textContent = f$(sessionFee);
+  document.getElementById('wp_stripe').textContent  = '−'+f$(pbStripe);
+  document.getElementById('wp_hubper').textContent  = '−'+f$(pbHubPer);
+  document.getElementById('wp_net').textContent     = f$(pbNetPer);
+
+  if(mode==='rd') updateRDView(users,rd,fare,driver,contrib,gm,dp,allTxns);
+  if(mode==='pb') updatePBView(users,pb,sessionFee,hubCount,hubCost,pbNetPer);
+  if(mode==='eco') updateEcoView(users,rd,pb);
+
+  updateRDTable(users,rdFreq);
+  updatePBTable(users,pbFreq,sessionFee,hubCount,hubCost);
+  updateEcoTable(users,rdFreq,pbFreq,sessionFee,hubCount,hubCost);
+  updateTierTable(itemVal);
+  if(mode==='yr') updateYrView();
+}
+
+// ─── ANNUAL VIEW ───
+function updateYrView(){
+  const users   =+document.getElementById('users').value;
+  const rdFreq  =+document.getElementById('rdfreq').value;
+  const pbFreq  =+document.getElementById('pbfreq').value;
+  const sessionFee=+document.getElementById('sessionFee').value;
+  const hubCount=+document.getElementById('hubCount').value;
+  const hubCost =+document.getElementById('hubCost').value;
+
+  const rd=computeRD(users,rdFreq);
+  const pb=computePB(users,pbFreq,sessionFee,hubCount,hubCost);
+  const ec=getEcoCosts();
+  const ecoFixed=ec.sal+ec.mktg+ec.tech+ec.ins+ec.leg+(ec.admin||0)+ec.hub;
+  const ecoNet=(rd.gross+pb.gross)-rd.payouts-pb.hubTotal-rd.stripe-pb.stripe-ecoFixed;
+
+  let mo_gross,mo_payouts,mo_fixed,mo_net,mo_stripe,mo_hub=0;
+  let plLines=[];
+
+  if(yrMode==='rd'){
+    mo_gross=rd.gross; mo_payouts=rd.payouts; mo_fixed=rd.fixed;
+    mo_net=rd.net; mo_stripe=rd.stripe;
+    plLines=[
+      ['Porter Service Revenue',rd.gross,true,false,'green'],
+      ['Surge Revenue (included above)','—',false,true,'muted'],
+      ['Driver Payouts ('+Math.round(rd.dp*100)+'%)',-rd.payouts,true,false,'red'],
+      ['Stripe Processing',-rd.stripe,true,false,'red'],
+      ['— Salaries',-rd.sal,true,false,'gold'],
+      ['— Marketing',-rd.mktg,true,false,'gold'],
+      ['— Technology',-rd.tech,true,false,'gold'],
+      ['— Insurance',-rd.ins,true,false,'gold'],
+      ['— Legal',-rd.leg,true,false,'gold'],
+      ['— Admin',-rd.admin,true,false,'gold'],
+      ['NET PROFIT',rd.net,true,false,'net'],
+    ];
+    document.getElementById('ybar_hub').style.display='none';
+    document.getElementById('yleg_hub').style.display='none';
+  } else if(yrMode==='pb'){
+    mo_gross=pb.gross; mo_payouts=0; mo_fixed=pb.fixed;
+    mo_net=pb.net; mo_stripe=pb.stripe; mo_hub=pb.hubTotal;
+    plLines=[
+      ['Porter Box Session Revenue',pb.gross,true,false,'purple'],
+      ['Hub Partner Costs',-pb.hubTotal,true,false,'red'],
+      ['Stripe Processing',-pb.stripe,true,false,'red'],
+      ['— Salaries (reduced)',-pb.sal,true,false,'gold'],
+      ['— Technology',-pb.tech,true,false,'gold'],
+      ['NET PROFIT',pb.net,true,false,'net'],
+    ];
+    document.getElementById('ybar_hub').style.display='flex';
+    document.getElementById('yleg_hub').style.display='flex';
+  } else {
+    const totalGross=rd.gross+pb.gross;
+    mo_gross=totalGross; mo_payouts=rd.payouts; mo_fixed=ecoFixed;
+    mo_net=ecoNet; mo_stripe=rd.stripe+pb.stripe; mo_hub=pb.hubTotal;
+    plLines=[
+      ['RD Porter Service Revenue',rd.gross,true,false,'green'],
+      ['Porter Box Revenue',pb.gross,true,false,'purple'],
+      ['Driver Payouts ('+Math.round(rd.dp*100)+'%)',-rd.payouts,true,false,'red'],
+      ['Hub Partner Costs',-pb.hubTotal,true,false,'red'],
+      ['Stripe Processing',-(rd.stripe+pb.stripe),true,false,'red'],
+      ['— Salaries',-ec.sal,true,false,'gold'],
+      ['— Marketing',-ec.mktg,true,false,'gold'],
+      ['— Technology',-ec.tech,true,false,'gold'],
+      ['— Insurance',-ec.ins,true,false,'gold'],
+      ['— Legal',-ec.leg,true,false,'gold'],
+      ['— Admin',-(ec.admin||0),true,false,'gold'],
+      ['— Hub Leases',-ec.hub,true,false,'gold'],
+      ['NET PROFIT',ecoNet,true,false,'net'],
+    ];
+    document.getElementById('ybar_hub').style.display='flex';
+    document.getElementById('yleg_hub').style.display='flex';
+  }
+
+  // Annual KPIs
+  document.getElementById('yr_gross').textContent   = fK(mo_gross*12);
+  document.getElementById('yr_payouts').textContent = fK(mo_payouts*12);
+  document.getElementById('yr_fixed').textContent   = fK(mo_fixed*12);
+  const ynEl=document.getElementById('yr_net');
+  ynEl.textContent=fK(mo_net*12);
+  ynEl.className='kpi-v '+(mo_net>=0?'g':'r');
+  document.getElementById('yr_net_sub').textContent=fP(mo_net/Math.max(mo_gross,1))+' annual margin';
+
+  // Bar
+  const tot=mo_gross||1;
+  const dP=mo_payouts/tot*100,hP=mo_hub/tot*100,fP2=mo_fixed/tot*100,sP=mo_stripe/tot*100,nP=Math.max(0,mo_net/tot*100);
+  setBar('ybar_driver',dP,'Driver '+dP.toFixed(0)+'%');
+  setBar('ybar_hub',hP,'Hub '+hP.toFixed(0)+'%');
+  setBar('ybar_fixed',Math.min(fP2,Math.max(0,100-dP-hP-sP)),'Fixed '+fP2.toFixed(0)+'%');
+  setBar('ybar_stripe',sP,'Stripe');
+  const ybp=document.getElementById('ybar_profit');
+  ybp.style.width=nP.toFixed(1)+'%';
+  ybp.textContent=mo_net>=0?nP.toFixed(0)+'% Profit':'Loss';
+  ybp.style.background=mo_net>=0?'#059669':'#991B1B';
+
+  // P&L table
+  const plTb=document.getElementById('yrPLTable');
+  if(plTb){
+    plTb.innerHTML='';
+    plLines.forEach(([label,val,showAnnual,isMuted,colorKey])=>{
+      const isNet=colorKey==='net';
+      const color={green:'var(--green)',purple:'var(--purple)',red:'var(--red)',gold:'var(--gold)',net:mo_net>=0?'var(--green)':'var(--red)',muted:'var(--muted)'}[colorKey]||'var(--text)';
+      const tr=document.createElement('tr');
+      if(isNet){tr.style.background=mo_net>=0?'var(--green-lt)':'var(--red-lt)';}
+      const annualVal=typeof val==='number'?val*12:null;
+      const pctOfGross=typeof val==='number'?Math.abs(val)/Math.max(mo_gross,1)*100:null;
+      tr.innerHTML=`
+        <td style="font-family:'DM Mono',monospace;font-size:10px;color:${isNet?color:'var(--text)'};font-weight:${isNet?'600':'400'};padding:9px 12px;">${label}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:10px;color:${color};font-weight:${isNet?'600':'400'};text-align:center;padding:9px 12px;">${typeof val==='number'?fK(val):'—'}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);text-align:center;padding:9px 12px;">× 12</td>
+        <td style="font-family:'DM Mono',monospace;font-size:10px;color:${color};font-weight:${isNet?'600':'400'};text-align:center;padding:9px 12px;">${annualVal!==null?fK(annualVal):'—'}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);text-align:center;padding:9px 12px;">${pctOfGross!==null?pctOfGross.toFixed(1)+'%':'—'}</td>`;
+      plTb.appendChild(tr);
+    });
+  }
+
+  // Phase annual table
+  const yrPhTb=document.getElementById('yrPhaseTable');
+  if(yrPhTb){
+    yrPhTb.innerHTML='';
+    PHASES.forEach(p=>{
+      const surge=getSurge(p.u);
+      const psTxns=p.u*(+document.getElementById('rdfreq').value);
+      const psG=psTxns*p.fare*(1+surge);
+      const dp=getDriverPct(p.u);
+      const pay=psG*dp;
+      const str=psG*PROC_P+psTxns*PROC_F;
+      const c=getRDCosts();
+      const fixed=c.sal+c.mktg+c.tech+c.ins+c.leg+(c.admin||0);
+      const net=psG-pay-str-fixed;
+      const margin=net/Math.max(psG,1);
+      const [bc,bt]=phaseBadge(net,p.u);
+      const isCur=Math.abs(p.u-(+document.getElementById('users').value))<=200;
+      const tr=document.createElement('tr');
+      if(isCur)tr.style.background='#EFF6FF';
+      tr.innerHTML=`
+        <td class="cb" style="padding:9px 12px;">${fN(p.u)}<span class="ph-badge ${bc}">${bt}</span></td>
+        <td class="cm" style="padding:9px 12px;">${(dp*100).toFixed(0)}%</td>
+        <td class="cb" style="padding:9px 12px;">${fK(psG)}</td>
+        <td style="color:var(--mid);font-weight:600;padding:9px 12px;">${fK(psG*12)}</td>
+        <td class="cgd" style="padding:9px 12px;">${fK(fixed)}</td>
+        <td style="color:var(--gold);font-weight:600;padding:9px 12px;">${fK(fixed*12)}</td>
+        <td class="${net>=0?'cg':'cr'}" style="padding:9px 12px;">${fK(net)}</td>
+        <td style="color:${net>=0?'var(--green)':'var(--red)'};font-weight:700;font-size:12px;padding:9px 12px;">${fK(net*12)}</td>
+        <td class="${margin>=0?'cg':'cr'}" style="padding:9px 12px;">${fP(margin)}</td>`;
+      yrPhTb.appendChild(tr);
+    });
+  }
+
+  // 3-year snapshot (using hardcoded phase milestones)
+  const y1Phases=[PHASES[0],PHASES[1],PHASES[2],PHASES[3]];
+  const y2Phases=[PHASES[4],PHASES[5]];
+  const y3Phases=[PHASES[6],PHASES[7],PHASES[8]];
+  function yearNet(phases){
+    return phases.reduce((sum,p)=>{
+      const surge=getSurge(p.u);
+      const psTxns=p.u*p.psU;
+      const psG=psTxns*p.fare*(1+surge);
+      const dp2=getDriverPct(p.u);
+      const pay=psG*dp2; const str=psG*PROC_P+psTxns*PROC_F;
+      const c=getRDCosts();
+      const fixed=c.sal+c.mktg+c.tech+c.ins+c.leg+(c.admin||0);
+      return sum+(psG-pay-str-fixed)*3;
+    },0);
+  }
+  const y1Net=yearNet(y1Phases);
+  const y2Net=yearNet(y2Phases)*2; // 2 phases × 3 months each = 6 months, approximate
+  const y3Net=yearNet(y3Phases);
+  const cumNet=y1Net+y2Net+y3Net;
+  document.getElementById('yr3_y1').textContent=fK(y1Net);
+  document.getElementById('yr3_y2').textContent=fK(y2Net);
+  document.getElementById('yr3_y3').textContent=fK(y3Net);
+  document.getElementById('yr3_cum').textContent=fK(cumNet);
+  document.getElementById('yr3_y1').style.color=y1Net>=0?'#34D399':'#F87171';
+  document.getElementById('yr3_y2').style.color=y2Net>=0?'#FBBF24':'#F87171';
+  document.getElementById('yr3_y3').style.color=y3Net>=0?'#34D399':'#F87171';
+  document.getElementById('yr3_cum').style.color=cumNet>=0?'#60A5FA':'#F87171';
+}
+
+function closestPhaseU(u){
+  let best=PHASES[0].u;
+  PHASES.forEach(p=>{if(Math.abs(p.u-u)<Math.abs(best-u))best=p.u;});
+  return best;
+}
+
+function updateRDView(users,rd,fare,driver,contrib,gm,dp,txns){
+  document.getElementById('k_fare').textContent     = f$(fare);
+  document.getElementById('k_driver').textContent   = f$(driver);
+  document.getElementById('k_dpct').textContent     = `${(dp*100).toFixed(0)}% of fare`;
+  document.getElementById('k_contrib').textContent  = f$(contrib);
+  document.getElementById('k_gm').textContent       = f$(gm);
+
+  // Bar
+  const tot=rd.gross||1;
+  const dP=rd.payouts/tot*100,fP=rd.fixed/tot*100,sP=rd.stripe/tot*100,nP=Math.max(0,rd.net/tot*100);
+  setBar('bar_driver',dP,'Driver '+dP.toFixed(0)+'%');
+  setBar('bar_fixed',Math.min(fP,100-dP-sP),'Fixed '+fP.toFixed(0)+'%');
+  setBar('bar_stripe',sP,'Stripe');
+  const bp=document.getElementById('bar_profit');
+  bp.style.width=nP.toFixed(1)+'%';
+  bp.textContent=rd.net>=0?nP.toFixed(0)+'% Profit':'Loss';
+  bp.style.background=rd.net>=0?'#059669':'#991B1B';
+
+  // Cost cards — now just show totals since inputs are editable
+  const rdTotalEl=document.getElementById('rd_exp_total');
+  if(rdTotalEl) rdTotalEl.textContent=fK(rd.fixed);
+
+  // Monthly KPIs
+  document.getElementById('k_gross').textContent   = fK(rd.gross);
+  document.getElementById('k_payouts').textContent = fK(rd.payouts);
+  document.getElementById('k_fixed').textContent   = fK(rd.fixed);
+  const nEl=document.getElementById('k_net');
+  nEl.textContent=fK(rd.net);
+  nEl.className='kpi-v '+(rd.net>=0?'g':'r');
+  document.getElementById('k_net_sub').textContent = fP(rd.net/rd.gross)+' net margin';
+
+  // Investor
+  document.getElementById('inv_arr').textContent    = fK(rd.net*12);
+  document.getElementById('inv_margin').textContent = fP(rd.net/rd.gross);
+  document.getElementById('inv_arpu').textContent   = f$(rd.gross/users,2);
+  const invArr=document.getElementById('inv_arr');
+  const invMar=document.getElementById('inv_margin');
+  invArr.style.color=rd.net>=0?'#34D399':'#F87171';
+  invMar.style.color=rd.net>=0?'#34D399':'#F87171';
+}
+
+function updatePBView(users,pb,sessionFee,hubCount,hubCost,pbNetPer){
+  document.getElementById('kp_fee').textContent     = f$(sessionFee);
+  document.getElementById('kp_hubper').textContent  = f$(pb.hubPer,2);
+  document.getElementById('kp_stripe').textContent  = f$(sessionFee*PROC_P+PROC_F,2);
+  const npEl=document.getElementById('kp_net');
+  npEl.textContent=f$(pbNetPer,2);
+  npEl.className='kpi-v '+(pbNetPer>=0?'g':'r');
+
+  // Bar
+  const tot=pb.gross||1;
+  const hP=pb.hubTotal/tot*100,sP=pb.stripe/tot*100,fP=pb.fixed/tot*100,nP=Math.max(0,pb.net/tot*100);
+  setBarEl('barp_hub',hP,'Hub '+hP.toFixed(0)+'%');
+  setBarEl('barp_stripe',sP,'Stripe');
+  setBarEl('barp_fixed',Math.min(fP,100-hP-sP),'Fixed '+fP.toFixed(0)+'%');
+  const bpp=document.getElementById('barp_profit');
+  bpp.style.width=nP.toFixed(1)+'%';
+  bpp.textContent=pb.net>=0?nP.toFixed(0)+'% Profit':'Loss';
+  bpp.style.background=pb.net>=0?'#059669':'#991B1B';
+
+  // Cost info cards (hub stats — read only, driven by sliders)
+  document.getElementById('cpp_hub').textContent  = fK(pb.hubTotal);
+  document.getElementById('cpp_locs').textContent = hubCount;
+  document.getElementById('cpp_util').textContent = pb.util;
+  // Show editable fixed total
+  const pbTotalEl=document.getElementById('pb_exp_total');
+  if(pbTotalEl) pbTotalEl.textContent=fK(pb.fixed);
+
+  // Monthly
+  document.getElementById('kp_gross').textContent   = fK(pb.gross);
+  document.getElementById('kp_hubcost').textContent = fK(pb.hubTotal);
+  document.getElementById('kp_fixed').textContent   = fK(pb.fixed);
+  const tnEl=document.getElementById('kp_truenet');
+  tnEl.textContent=fK(pb.net);
+  tnEl.className='kpi-v '+(pb.net>=0?'g':'r');
+  document.getElementById('kp_net_sub').textContent=fP(pb.net/Math.max(pb.gross,1))+' net margin';
+
+  // Investor
+  document.getElementById('invp_arr').textContent    = fK(pb.net*12);
+  document.getElementById('invp_margin').textContent = fP(pb.net/Math.max(pb.gross,1));
+  document.getElementById('invp_arpu').textContent   = f$(pb.gross/Math.max(users,1),2);
+  document.getElementById('invp_arr').style.color    = pb.net>=0?'#C084FC':'#F87171';
+}
+
+function updateEcoView(users,rd,pb){
+  const ec=getEcoCosts();
+  const ecoFixed=ec.sal+ec.mktg+ec.tech+ec.ins+ec.leg+ec.hub;
+  const ecoExpTotalEl=document.getElementById('eco_exp_total');
+  if(ecoExpTotalEl) ecoExpTotalEl.textContent=fK(ecoFixed);
+
+  const totalGross=rd.gross+pb.gross;
+  const totalPayouts=rd.payouts;
+  const totalHubCosts=pb.hubTotal;
+  const totalStripe=rd.stripe+pb.stripe;
+  // Use editable eco costs for ecosystem net
+  const ecoNet=totalGross-totalPayouts-totalHubCosts-totalStripe-ecoFixed;
+  const blendedMargin=ecoNet/Math.max(totalGross,1);
+
+  // RD column uses RD editable costs
+  const rdNet=rd.net;
+  const pbNet=pb.net;
+
+  // Comparison strip
+  document.getElementById('eco_rd_gross').textContent   = fK(rd.gross);
+  document.getElementById('eco_rd_payouts').textContent = fK(rd.payouts);
+  document.getElementById('eco_rd_fixed').textContent   = fK(rd.fixed);
+  const rdNetEl=document.getElementById('eco_rd_net');
+  rdNetEl.textContent=fK(rdNet);rdNetEl.style.color=rdNet>=0?'var(--green)':'var(--red)';
+  document.getElementById('eco_rd_margin').textContent  = fP(rdNet/Math.max(rd.gross,1));
+
+  document.getElementById('eco_pb_gross').textContent   = fK(pb.gross);
+  document.getElementById('eco_pb_hubcost').textContent = fK(pb.hubTotal);
+  document.getElementById('eco_pb_fixed').textContent   = fK(pb.fixed);
+  const pbNetEl=document.getElementById('eco_pb_net');
+  pbNetEl.textContent=fK(pbNet);pbNetEl.style.color=pbNet>=0?'var(--purple)':'var(--red)';
+  document.getElementById('eco_pb_margin').textContent  = fP(pbNet/Math.max(pb.gross,1));
+
+  document.getElementById('eco_total_gross').textContent  = fK(totalGross);
+  document.getElementById('eco_total_costs').textContent  = fK(totalPayouts+totalHubCosts+totalStripe);
+  document.getElementById('eco_total_fixed').textContent  = fK(ecoFixed);
+  const totNetEl=document.getElementById('eco_total_net');
+  totNetEl.textContent=fK(ecoNet);totNetEl.style.color=ecoNet>=0?'var(--mid)':'var(--red)';
+  document.getElementById('eco_total_margin').textContent = fP(blendedMargin);
+
+  // Bar
+  const tot=totalGross||1;
+  const dP=rd.payouts/tot*100,hP=totalHubCosts/tot*100;
+  const fPct=ecoFixed/tot*100,sP=totalStripe/tot*100,nP=Math.max(0,ecoNet/tot*100);
+  setBarEl('bare_driver',dP,'Driver '+dP.toFixed(0)+'%');
+  setBarEl('bare_hub',hP,'Hub '+hP.toFixed(0)+'%');
+  setBarEl('bare_fixed',Math.min(fPct,100-dP-hP-sP),'Fixed');
+  setBarEl('bare_stripe',sP,'Stripe');
+  const bep=document.getElementById('bare_profit');
+  bep.style.width=nP.toFixed(1)+'%';
+  bep.textContent=ecoNet>=0?nP.toFixed(0)+'% Profit':'Loss';
+  bep.style.background=ecoNet>=0?'#059669':'#991B1B';
+
+  // Monthly KPIs
+  document.getElementById('ke_gross').textContent = fK(totalGross);
+  document.getElementById('ke_driver').textContent= fK(totalPayouts);
+  document.getElementById('ke_fixed').textContent = fK(ecoFixed);
+  const keEl=document.getElementById('ke_net');
+  keEl.textContent=fK(ecoNet);keEl.className='kpi-v '+(ecoNet>=0?'g':'r');
+  document.getElementById('ke_net_sub').textContent=fP(blendedMargin)+' blended margin';
+
+  // Investor
+  document.getElementById('inve_arr').textContent    = fK(ecoNet*12);
+  document.getElementById('inve_margin').textContent = fP(blendedMargin);
+  document.getElementById('inve_arpu').textContent   = f$(totalGross/Math.max(users,1),2);
+  const uplift=pb.gross>0?'+'+fK(pb.gross)+'/mo from PB':'PB not active';
+  document.getElementById('inve_uplift').textContent = uplift;
+  document.getElementById('inve_arr').style.color=ecoNet>=0?'#34D399':'#F87171';
+  document.getElementById('inve_margin').style.color=blendedMargin>=0?'#34D399':'#F87171';
+}
+
+function setBar(id,pct,label){const el=document.getElementById(id);if(!el)return;el.style.width=pct.toFixed(1)+'%';el.textContent=label;}
+function setBarEl(id,pct,label){setBar(id,pct,label);}
+
+function updateRDTable(currentU, rdFreq){
+  const tb=document.getElementById('rdTable');if(!tb)return;
+  tb.innerHTML='';
+  PHASES.forEach(p=>{
+    const surge=getSurge(p.u);
+    const txns=p.u*p.psU;
+    const psG=txns*p.fare;
+    const rdG=psG*(1+surge);
+    const pay=rdG*p.dp;
+    const str=rdG*PROC_P+txns*PROC_F;
+    const fixed=p.sal+p.mktg+p.tech+p.ins+p.leg; // NO hub
+    const net=rdG-pay-str-fixed;
+    const margin=net/rdG;
+    const [bc,bt]=phaseBadge(net,p.u);
+    const isCur=Math.abs(p.u-currentU)<=200;
+    const tr=document.createElement('tr');
+    if(isCur)tr.classList.add('current');
+    tr.innerHTML=`
+      <td class="cb">${fN(p.u)}<span class="ph-badge ${bc}">${bt}</span></td>
+      <td class="cm">${p.psU}×</td>
+      <td class="cm">${(p.dp*100).toFixed(0)}%</td>
+      <td class="cb">${fK(rdG)}</td>
+      <td class="cm">${fK(pay)}</td>
+      <td class="cgd">${fK(fixed)}</td>
+      <td class="${net>=0?'cg':'cr'}">${fK(net)}</td>
+      <td class="${margin>=0?'cg':'cr'}">${fP(margin)}</td>
+      <td class="${net>=0?'cg':'cr'}">${fK(net*12)}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function updatePBTable(currentU, pbFreq, sessionFee, hubCount, hubCost){
+  const tb=document.getElementById('pbTable');if(!tb)return;
+  tb.innerHTML='';
+  const c=getPBCosts();
+  const fixed=c.sal+c.mktg+c.tech+c.ins+c.leg;
+  PHASES.forEach(p=>{
+    const sessions=p.u*p.pbU;
+    const gross=sessions*sessionFee;
+    const stripe=gross*PROC_P+sessions*PROC_F;
+    const hubs=Math.max(1,Math.round(hubCount*(p.u/1000)));
+    const hubT=hubs*hubCost;
+    const net=gross-stripe-hubT-fixed;
+    const margin=net/Math.max(gross,1);
+    const [bc,bt]=phaseBadge(net,p.u);
+    const isCur=Math.abs(p.u-currentU)<=200;
+    const tr=document.createElement('tr');
+    if(isCur)tr.classList.add('current');
+    tr.innerHTML=`
+      <td class="cb">${fN(p.u)}<span class="ph-badge ${bc}">${bt}</span></td>
+      <td class="cpu">${p.pbU}×</td>
+      <td class="cm">${fN(sessions)}</td>
+      <td class="cpu">${fK(gross)}</td>
+      <td class="cr">${fK(hubT)}</td>
+      <td class="cgd">${fK(fixed)}</td>
+      <td class="${net>=0?'cg':'cr'}">${fK(net)}</td>
+      <td class="${margin>=0?'cg':'cr'}">${fP(margin)}</td>
+      <td class="${net>=0?'cg':'cr'}">${fK(net*12)}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function updateEcoTable(currentU, rdFreq, pbFreq, sessionFee, hubCount, hubCost){
+  const tb=document.getElementById('ecoTable');if(!tb)return;
+  tb.innerHTML='';
+  PHASES.forEach(p=>{
+    const surge=getSurge(p.u);
+    const rdTxns=p.u*p.psU;
+    const rdG=(rdTxns*p.fare)*(1+surge);
+    const rdPay=rdG*p.dp;
+    const rdStr=rdG*PROC_P+rdTxns*PROC_F;
+    const rdFixed=p.sal+p.mktg+p.tech+p.ins+p.leg;
+
+    const pbSessions=p.u*p.pbU;
+    const pbG=pbSessions*sessionFee;
+    const pbStr=pbG*PROC_P+pbSessions*PROC_F;
+    const hubs=Math.max(1,Math.round(hubCount*(p.u/1000)));
+    const hubT=hubs*hubCost;
+    const pf=pbOnlyFixed(p);
+    const pbFixed=pf.sal+pf.tech+pf.ins+pf.leg+pf.mktg;
+
+    const totalGross=rdG+pbG;
+    const allPayouts=rdPay+hubT;
+    const allFixed=rdFixed+pbFixed;
+    const allStripe=rdStr+pbStr;
+    const net=totalGross-allPayouts-allFixed-allStripe;
+    const margin=net/Math.max(totalGross,1);
+    const [bc,bt]=phaseBadge(net,p.u);
+    const isCur=Math.abs(p.u-currentU)<=200;
+    const tr=document.createElement('tr');
+    if(isCur)tr.classList.add('current');
+    tr.innerHTML=`
+      <td class="cb">${fN(p.u)}<span class="ph-badge ${bc}">${bt}</span></td>
+      <td class="cm">${(p.dp*100).toFixed(0)}%</td>
+      <td class="cg">${fK(rdG)}</td>
+      <td class="cpu">${fK(pbG)}</td>
+      <td class="cb">${fK(totalGross)}</td>
+      <td class="cr">${fK(allPayouts+allStripe)}</td>
+      <td class="cgd">${fK(allFixed)}</td>
+      <td class="${net>=0?'cg':'cr'}">${fK(net)}</td>
+      <td class="${margin>=0?'cg':'cr'}">${fP(margin)}</td>
+      <td class="${net>=0?'cg':'cr'}">${fK(net*12)}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function updateTierTable(itemVal){
+  const tb=document.getElementById('tierTable');if(!tb)return;
+  tb.innerHTML='';
+  const SD=5,ST=18;
+  TIERS.forEach(t=>{
+    const active=itemVal>=t.min&&itemVal<=t.max;
+    const sv=t.type==='flat'?62:Math.round((t.min+Math.min(t.max,t.min+50))/2);
+    const base=t.type==='flat'?t.rate:sv*t.rate;
+    const sub=base+SD*DIST_R+ST*TIME_R;
+    const tr=document.createElement('tr');
+    if(active)tr.classList.add('tier-active');
+    tr.innerHTML=`
+      <td class="cm">${t.label}</td>
+      <td>${t.type==='flat'?'$'+t.rate+' flat':(t.rate*100).toFixed(0)+'% of value'}</td>
+      <td class="cb">${f$(sub)}</td>
+      <td style="color:var(--green)">${f$(sub*0.9)}</td>
+      <td style="color:var(--orange)">${f$(sub*1.2)}</td>
+      <td style="color:var(--teal)">${f$(sub*1.5)}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// ─── INIT ───
+['itemVal','dist','time','users','rdfreq','pbfreq','sessionFee','hubCount','hubCost','driverPct',
+ 'exp_sal','exp_mktg','exp_tech','exp_ins','exp_leg','exp_admin',
+ 'pb_exp_sal','pb_exp_mktg','pb_exp_tech','pb_exp_ins','pb_exp_leg',
+ 'eco_exp_sal','eco_exp_mktg','eco_exp_tech','eco_exp_ins','eco_exp_leg','eco_exp_admin','eco_exp_hub']
+  .forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('input',()=>{
+      if(id==='driverPct'){
+        manualDriverPct=+el.value/100;
+        document.getElementById('d_driverPct').textContent=el.value+'%';
+        const notes={'50':'50% — very aggressive. Hard to retain quality Porters.','60':'60% — below market. Strong margins but supply risk.','65':'65% — below market. Watch Porter retention carefully.','70':'70% — slightly below standard. Monitor supply.','75':'75% — our standard model. Porter keeps $3 of every $4.','80':'80% — Porter-friendly. Great for recruitment and retention.','85':'85% — maximum supply incentive. Thin platform margin.'};
+        const n=document.getElementById('driverPctNote');
+        if(n) n.textContent=notes[el.value]||el.value+'% — custom scenario.';
+      }
+      if(mode==='yr') updateYrView(); else update();
+    });
+  });
+setDriverPct(75);
+update();
+</script>
+</body>
+</html>
