@@ -1316,13 +1316,14 @@ function resetEcoCosts(){
 
 // ─── COMPUTE RD ───
 function computeRD(users, rdFreq){
-  const p=PHASES.find(x=>x.u===users)||PHASES[PHASES.length-1];
+  // Use closest phase for fare/engagement assumptions, getDriverPct for slider-driven payout
+  const p=PHASES.find(x=>x.u===closestPhaseU(users))||PHASES[PHASES.length-1];
   const surge=getSurge(users);
   const psTxns=users*rdFreq;
   const psGross=psTxns*p.fare;
   const surgeRev=psGross*surge;
   const rdGross=psGross+surgeRev;
-  const dp=getDriverPct(users);
+  const dp=getDriverPct(users);       // always reads the slider
   const payouts=rdGross*dp;
   const stripeFee=rdGross*PROC_P+psTxns*PROC_F;
   const c=getRDCosts();
@@ -1383,19 +1384,19 @@ function update(){
   document.getElementById('activeTier').textContent=
     tier.type==='flat'?`${tier.label} · $${tier.rate} flat`:`${tier.label} · ${(tier.rate*100).toFixed(0)}% base fare`;
 
-  // Per-transaction
+  // Per-transaction — use getDriverPct so slider is respected
   const base  =tier.type==='flat'?tier.rate:itemVal*tier.rate;
   const distC =dist*DIST_R; const timeC=time*TIME_R;
   const sub   =base+distC+timeC;
   const effMod=currentMod*currentLug;
   const fare  =sub*effMod;
-  const dp    =PHASES.find(p=>p.u===closestPhaseU(users))?.dp||0.75;
+  const dp    =getDriverPct(users);   // ← fixed: reads slider, not static phase
   const driver=fare*dp;
   const contrib=fare-driver;
   const stripe=fare*PROC_P+PROC_F;
   const gm    =contrib-stripe;
 
-  const rd=computeRD(users,rdFreq);
+  const rd=computeRD(users,rdFreq);   // computeRD also uses getDriverPct internally
   const pb=computePB(users,pbFreq,sessionFee,hubCount,hubCost);
   const allTxns=rd.txns;
   const fixedPerTxn=allTxns>0?rd.fixed/allTxns:0;
@@ -1778,14 +1779,16 @@ function setBarEl(id,pct,label){setBar(id,pct,label);}
 function updateRDTable(currentU, rdFreq){
   const tb=document.getElementById('rdTable');if(!tb)return;
   tb.innerHTML='';
+  const c=getRDCosts();
+  const fixed=c.sal+c.mktg+c.tech+c.ins+c.leg+(c.admin||0);
   PHASES.forEach(p=>{
     const surge=getSurge(p.u);
     const txns=p.u*p.psU;
     const psG=txns*p.fare;
     const rdG=psG*(1+surge);
-    const pay=rdG*p.dp;
+    const dp=getDriverPct(p.u);     // ← reads slider
+    const pay=rdG*dp;
     const str=rdG*PROC_P+txns*PROC_F;
-    const fixed=p.sal+p.mktg+p.tech+p.ins+p.leg; // NO hub
     const net=rdG-pay-str-fixed;
     const margin=net/rdG;
     const [bc,bt]=phaseBadge(net,p.u);
@@ -1795,7 +1798,7 @@ function updateRDTable(currentU, rdFreq){
     tr.innerHTML=`
       <td class="cb">${fN(p.u)}<span class="ph-badge ${bc}">${bt}</span></td>
       <td class="cm">${p.psU}×</td>
-      <td class="cm">${(p.dp*100).toFixed(0)}%</td>
+      <td class="cm">${(dp*100).toFixed(0)}%</td>
       <td class="cb">${fK(rdG)}</td>
       <td class="cm">${fK(pay)}</td>
       <td class="cgd">${fK(fixed)}</td>
