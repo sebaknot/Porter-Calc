@@ -12,6 +12,10 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     { href: "/dashboard", label: t.dashboard },
     { href: "/clients", label: t.clients },
     { href: "/households", label: t.households },
+    { href: "/verifications", label: t.verifications },
+    { href: "/campaigns", label: t.campaigns },
+    { href: "/messages", label: t.messages },
+    { href: "/templates", label: t.templates },
     { href: "/tasks", label: t.tasks },
     { href: "/export", label: t.export },
   ];

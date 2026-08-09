@@ -1,10 +1,12 @@
-# El Libro Gordo — Phase 1
+# El Libro Gordo — Phases 1–3
 
 Insurance agency management platform. Phase 1 delivers the foundation and client
 database: staff auth with mandatory TOTP 2FA, roles, the full database schema
 with Row-Level Security, household/client CRUD, instant search, notes,
 documents, an append-only audit log, full-book Excel export, and the one-time
-book import script.
+book import script. Phase 2 adds the client-facing magic-link verification
+flow; Phase 3 adds renewal campaigns, the pipeline board, message templates,
+and SMS/WhatsApp messaging via Twilio.
 
 Built per `El Libro Gordo — Technical Build Blueprint`. Stack: Next.js
 (App Router) + TypeScript + Tailwind, Supabase (PostgreSQL + Auth + Storage),
@@ -13,8 +15,9 @@ SheetJS exports, Vercel hosting.
 ## Setup
 
 1. **Create a Supabase project** (supabase.com → New project).
-2. **Run the migration**: open the SQL editor and run
-   `supabase/migrations/0001_schema.sql` in full. It creates every table, RLS
+2. **Run the migrations**: open the SQL editor and run
+   `supabase/migrations/0001_schema.sql`, then `0002_phase2_verification.sql`,
+   then `0003_phase3_messaging.sql`, each in full. They create every table, RLS
    policies, the append-only audit log, pgcrypto SSN functions, trigram search
    indexes, and the private `documents` storage bucket.
 3. **Configure env vars**: copy `.env.example` to `.env.local` and fill in the
@@ -72,10 +75,50 @@ plan_year, policy_number, monthly_premium, subsidy`.
 Import the repo in Vercel with root directory `el-libro-gordo`, add the four
 env vars, deploy. HTTPS is automatic.
 
+## Phase 2 — magic-link verification
+
+- **Generate links** from any household page (purpose: renewal / income update /
+  new client intake; configurable expiry, 3 uses max). Copy the URL and send it
+  to the client on any channel — or let a Phase 3 campaign send it for you.
+- **Client experience** (`/verify/<token>`, no account needed, ES/EN toggle):
+  a DOB gate (any household member's DOB; 5 wrong attempts locks the link),
+  then a review form pre-filled with household + member info. The client
+  either confirms everything is correct or edits fields, checks the consent
+  box (text recorded verbatim), and submits.
+- **CMS paper trail**: every submission is an append-only
+  `verification_responses` row with IP, user agent, consent text, and a
+  field-by-field diff. Link opens and submissions are audit-logged with
+  `actor_type = 'client_link'`.
+- **Review queue** (`/verifications`): staff see before/after diffs, apply
+  changes to the record, and mark responses reviewed (which closes the
+  auto-generated `verification_review` task).
+
+## Phase 3 — campaigns, pipeline & messaging
+
+- **Campaigns** (`/campaigns`): create one per plan year (e.g. "AEP 2027"),
+  pull in every household with one click, and track stages:
+  not contacted → contacted → link sent → responded → needs changes →
+  completed / unresponsive, with priority stars and reminder counts.
+- **Bulk link sending**: pick a template + target stages; the app creates a
+  verification link per household and sends it via the household's preferred
+  channel (WhatsApp if preferred, otherwise SMS). Re-sending to "link sent"
+  households counts as a reminder. Submissions auto-advance the pipeline to
+  "responded".
+- **Templates** (`/templates`): per channel + language, with variables
+  `{{first_name}}`, `{{last_name}}`, `{{household_name}}`, `{{link}}`,
+  `{{plan_year}}`, `{{agent_name}}`.
+- **Messaging**: per-client thread on the profile, agency-wide inbox at
+  `/messages` with unread highlighting. Outbound goes through Twilio
+  (SMS + WhatsApp); **without Twilio credentials everything still works** —
+  messages are recorded with status `logged` instead of transmitted, so you
+  can adopt messaging the day A2P 10DLC / WhatsApp Business approval lands.
+- **Inbound**: point the Twilio number's "A message comes in" webhook at
+  `POST {NEXT_PUBLIC_APP_URL}/api/webhooks/twilio` (signature-verified);
+  replies are matched to clients by phone number and land in the inbox.
+
 ## Phase roadmap
 
-Schema for Phases 2–5 (verification links/responses, campaigns, pipeline,
-messages, commissions) already ships in the migration so later phases are
-additive. Next up: Phase 2 — magic-link verification flow. Also kick off
-Twilio A2P 10DLC and WhatsApp Business registration now; approval takes weeks
-(needed for Phase 3).
+Schema for Phases 4–5 (full pipeline automation, commissions reconciliation)
+already ships in the migrations so later phases stay additive. Reminder:
+Twilio A2P 10DLC and WhatsApp Business registration take weeks — start the
+applications before AEP.

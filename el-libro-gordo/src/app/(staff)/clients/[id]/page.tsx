@@ -7,6 +7,7 @@ import { getDict } from "@/lib/i18n";
 import { CLIENT_COLUMNS } from "@/lib/clients";
 import { STATUS_BADGE } from "@/components/badges";
 import SsnReveal from "@/components/SsnReveal";
+import ClientMessages from "@/components/ClientMessages";
 import { addNote, togglePinNote, uploadDocument } from "../actions";
 
 export default async function ClientDetailPage({
@@ -202,6 +203,8 @@ export default async function ClientDetailPage({
           </ul>
         </div>
       </section>
+
+      <ClientMessages clientId={id} />
     </div>
   );
 }
