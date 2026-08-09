@@ -5,6 +5,7 @@ import { logAudit } from "@/lib/audit";
 import { getDict } from "@/lib/i18n";
 import { CLIENT_COLUMNS } from "@/lib/clients";
 import { STATUS_BADGE } from "@/components/badges";
+import VerificationLinks from "@/components/VerificationLinks";
 
 export default async function HouseholdDetailPage({
   params,
@@ -103,6 +104,8 @@ export default async function HouseholdDetailPage({
           </table>
         </div>
       </section>
+
+      <VerificationLinks householdId={id} />
     </div>
   );
 }
